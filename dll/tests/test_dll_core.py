@@ -141,7 +141,7 @@ def test_coords_igual_que_python(exe):
     h = Harness([exe, "core", path])
     s = h.ask({"none": True, "t": 0})
     assert s["on_planet"] is False and s["reason"] == "esperando al juego" and s["lat"] is None, s
-    assert s["version"] == "0.2.0-beta" and s["lang"] == "es" and s["hotkey"] == "f9", s
+    assert s["version"] == "0.2.1-dev.1" and s["lang"] == "es" and s["hotkey"] == "f9", s
     assert s["hotkey_saved"] == "f9" and s["input_request_id"] == 0, s
     assert s["history"] == [] and s["last_result"] == {"ok": None, "message": "", "seq": 0}
     for lat, lon in ((12.3456, -45.6789), (-80.1, 179.9), (0.0, 0.0), (45.0, -179.99), (89.0, 10.0)):
@@ -788,6 +788,20 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
         d = json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/debug", timeout=2).read())
         assert d["active_marker"] is True and d["marker_frames_drawn"] > 0, d
         assert d["marker_frames_skipped"] > 0 and d["dll"]["bbm_frames"] > 0, d  # el BBM sin datos se salta
+        # memsearch (investigacion de balizas): encuentra el texto UTF-16 del heap y el puntero al exe antes
+        m = json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/memsearch?q=mazacuata",
+                                              timeout=60).read())
+        game_hits = [h for h in m["hits"] if not h.get("probably_this_request")]
+        heap = [h for h in game_hits if h["encoding"] == "utf16" and h["region_type"] == "private"
+                and "Prueba MAZACUATA en la playa" in h.get("text_utf16", "")]
+        assert heap, [(h["address"], h["region_type"], h["encoding"]) for h in m["hits"]]
+        # el puntero al exe esta 0x4e antes de la palabra (0x40 de cabecera + "Prueba " en UTF-16)
+        assert any(e.startswith("texto-0x4e: NMS.exe+0x") for e in heap[0]["exe_pointers_before"]), heap[0]["exe_pointers_before"]
+        assert any(h["region_type"] == "image" for h in game_hits)  # la constante del exe tambien aparece
+        assert m["mb_scanned"] > 1 and m["truncated"] is False, m
+        assert json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/memsearch?q=ab",
+                                                 timeout=5).read()).get("error"), "q corto debe dar error"
+        assert os.path.exists(os.path.join(game, "Olympian", "memsearch.json"))
         out, _ = p.communicate(timeout=30)
         assert "timeGetTime=" in out and "frames=" in out, out  # el winmm real sigue funcionando
         log = open(os.path.join(game, "Olympian", "olympian.log"), encoding="utf-8").read()

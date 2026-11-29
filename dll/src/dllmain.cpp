@@ -33,6 +33,7 @@
 //      en los ajustes de datos.json.
 
 #include <windows.h>
+#include <psapi.h>
 
 #include <cstdarg>
 #include <cstddef>
@@ -51,6 +52,7 @@
 #include "game_reader.hpp"
 #include "http_server.hpp"
 #include "ingame_ui.hpp"
+#include "mem_search.hpp"
 #include "input_hook.hpp"
 #include "nms_offsets.h"
 #include "nms_sigs.h"
@@ -59,7 +61,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.0-beta"
+#define OLYMPIAN_VERSION "0.2.1-dev.1"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -72,6 +74,7 @@ namespace {
 HMODULE g_self = nullptr;
 HMODULE g_real_winmm = nullptr;
 FILE* g_log = nullptr;
+std::wstring g_log_dir;  // carpeta del registro (para memsearch.json)
 CRITICAL_SECTION g_log_lock;
 
 UINT WINAPI MissingExport() { return 0; }  // export que no existe en este Windows
@@ -487,6 +490,7 @@ DWORD WINAPI Worker(LPVOID) {
             g_log = _wfopen((dir + L"\\olympian.log").c_str(), L"w");
         }
     }
+    g_log_dir = dir;
     Log("Olympian Planet Coords %s - MightyZeus (https://github.com/ImMightyZeus)", OLYMPIAN_VERSION);
     Log("winmm real cargado desde System32: %s", g_real_winmm ? "si" : "NO");
 
@@ -582,6 +586,25 @@ DWORD WINAPI Worker(LPVOID) {
     bool http_ok = g_http->Start(
         kHttpPort,
         [](const olympian::HttpRequest& req) {
+            // Investigacion (solo lectura): buscar un texto en la memoria del juego. Ver mem_search.hpp.
+            if (req.method == "GET" && req.path == std::string(olympian::kRoutePrefix) + "memsearch") {
+                auto it = req.query.find("q");
+                std::string q = it == req.query.end() ? "" : it->second;
+                MODULEINFO mi{};
+                GetModuleInformation(GetCurrentProcess(), GetModuleHandleW(nullptr), &mi, sizeof(mi));
+                Log("[memsearch] buscando \"%s\"...", q.c_str());
+                std::string r = olympian::MemSearchJson(q, reinterpret_cast<uintptr_t>(mi.lpBaseOfDll), mi.SizeOfImage);
+                olympian::Json j = olympian::Json::parse(r, nullptr, false);
+                if (!j.is_discarded() && j.contains("hits"))
+                    Log("[memsearch] \"%s\": %d resultados en %.1f s (%.0f MB)", q.c_str(),
+                        static_cast<int>(j["hits"].size()), j.value("seconds", 0.0), j.value("mb_scanned", 0.0));
+                // copia completa junto al registro, para mandarla
+                if (FILE* f = _wfopen((g_log_dir + L"\\memsearch.json").c_str(), L"wb")) {
+                    fwrite(r.data(), 1, r.size(), f);
+                    fclose(f);
+                }
+                return olympian::HttpResponse{200, r};
+            }
             olympian::Json extra = g_debug_extra;
             extra["dll"]["frames"] = g_frames.load();
             extra["dll"]["frames_with_game"] = g_frames_with_game.load();

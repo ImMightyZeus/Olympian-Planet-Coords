@@ -63,6 +63,16 @@ int main(int argc, char** argv) {
     fflush(stdout);
     volatile void* keep = (void*)&FakeSignatures;
     (void)keep;
+    // "mensaje de baliza" de prueba para memsearch: objeto en el heap con un puntero al exe y texto UTF-16
+    {
+        unsigned char* msg = (unsigned char*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x200);
+        void* vt = (void*)&g_app;
+        memcpy(msg, &vt, 8);
+        const wchar_t* txt = L"Prueba MAZACUATA en la playa";
+        memcpy(msg + 0x40, txt, (wcslen(txt) + 1) * 2);
+        volatile unsigned char* keep_msg = msg;
+        (void)keep_msg;
+    }
     size_t size = DATA_SIMULATION + SIM_PLAYER + PLAYER_GRAPHICS_MATRIX + 0x100;
     g_data = (unsigned char*)VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
     unsigned char* penv = g_data + DATA_SIMULATION + SIM_ENVIRONMENT + ENV_PLAYERENV;
