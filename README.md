@@ -30,7 +30,7 @@ Type a latitude and longitude, get a HUD marker and a 3D arrow that guides you t
 
 ## Status
 
-**v0.3.0-beta**: a `winmm.dll` you copy into the game's `Binaries` folder. Everything is shown and controlled inside the game; the overlay program (`OlympianPlanetCoords-Overlay.exe`) is still included but optional. No Python or NMS.py needed. It works with No Man's Sky build **186923**; with any other build the DLL disables itself and the game runs normally. Download it from the [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases) page.
+**v0.3.0-beta**: a `winmm.dll` you copy into the game's `Binaries` folder. Everything is shown and controlled inside the game. No Python or NMS.py needed. It works with No Man's Sky build **186923**; with any other build the DLL disables itself and the game runs normally. Download it from the [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases) page.
 
 Installation and usage: [INSTRUCTIONS.md](INSTRUCTIONS.md).
 
@@ -64,8 +64,7 @@ The underlying commitment doesn't change: building real solutions and tools from
 - NMS.py / pyMHF — monkeyman192, MIT (the DLL's structure offsets come from NMS.py 186923.0 via `dll/tools/gen_offsets.py`; the function patterns are our own, `dll/tools/sigs_186923.json`; see `dll/tools/NMS.py-LICENSE.txt`).
 - MinHook — Tsuda Kageyu, BSD-2-Clause (`dll/third_party/MinHook-LICENSE.txt`).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, MIT (`dll/third_party/nlohmann/LICENSE.MIT`).
-- Pillow — MIT-CMU (bundled in the overlay `.exe`; installed separately for the lab version).
-- Python (PSF) and the PyInstaller bootloader (GPL with exception), bundled in the overlay `.exe`.
+- Pillow — MIT-CMU (lab version only; installed separately).
 - DSEG7 Classic and Share Tech Mono fonts — SIL Open Font License 1.1 (`overlay/fonts/`, also embedded in the DLL).
 
 ## Credits
@@ -90,7 +89,7 @@ All projects: https://github.com/ImMightyZeus
 
 ```
 mod/        NMS.py mod (lab version)
-overlay/    box and arrow (tkinter + Pillow)
+overlay/    box and arrow for the lab version (tkinter + Pillow)
 tests/      tests that run without the game
 dll/        DLL version for players (mingw-w64 + MinHook)
 ```

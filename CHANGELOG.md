@@ -8,6 +8,7 @@
 - **Sigue la cámara:** para saber hacia dónde miras usa la cámara del juego (`cGcCameraManager`, también por patrón), no el personaje: a pie basta con mover la vista. En la matriz de la cámara del juego la dirección guardada apunta hacia atrás; el mod la invierte (`"camera_flip": true` la deja como viene, por si algún día cambia). Sin cámara, usa hacia dónde mira el personaje o la nave.
 - **Versiones de desarrollo** 0.2.1-dev.1 a dev.6 (solo locales): búsqueda de solo lectura en la memoria (`/memsearch`) para averiguar dónde guarda el juego los mensajes. Desde esta versión solo existe en compilaciones de investigación (`RESEARCH=1`): nunca en las publicadas, porque cualquier página web abierta podría pedirla.
 - Video de demostración en el juego real (`docs/media/`).
+- **Se retira el `.exe` del recuadro** (`OlympianPlanetCoords-Overlay.exe`): desde la v0.2.0-beta todo está dentro del juego, así que el paquete ahora solo trae el DLL y las instrucciones. El recuadro en Python sigue en el repositorio solo para la versión de laboratorio (NMS.py).
 - **Documentación en ruso:** `README.ru.md` e `INSTRUCTIONS.ru.md` (también en el paquete). Desde esta versión los textos públicos van en español, inglés y ruso.
 
 **English**
@@ -16,6 +17,7 @@
 - **Follows the camera:** to know where you're looking it uses the game's camera (`cGcCameraManager`, also by pattern), not your character: on foot, just move the view. In the game's camera matrix the stored direction points backwards; the mod flips it (`"camera_flip": true` keeps it as is, in case it ever changes). Without the camera it uses where your character or ship is facing.
 - **Development builds** 0.2.1-dev.1 to dev.6 (local only): a read-only memory search (`/memsearch`) to find where the game keeps the messages. From this version on it only exists in research builds (`RESEARCH=1`), never in published ones, because any open web page could request it.
 - Demo video in the real game (`docs/media/`).
+- **The overlay `.exe` is retired** (`OlympianPlanetCoords-Overlay.exe`): everything has been inside the game since v0.2.0-beta, so the package now only has the DLL and the instructions. The Python box stays in the repository only for the lab version (NMS.py).
 - **Russian documentation:** `README.ru.md` and `INSTRUCTIONS.ru.md` (also in the package). From this version on, public texts are in Spanish, English and Russian.
 
 **Русский**
@@ -24,6 +26,7 @@
 - **Ориентируется на камеру:** чтобы понять, куда вы смотрите, мод использует камеру игры (`cGcCameraManager`, тоже по шаблону), а не персонажа: пешком достаточно повернуть взгляд. В матрице камеры игры сохранённое направление смотрит назад; мод его разворачивает (`"camera_flip": true` оставляет как есть, на случай если это когда-нибудь изменится). Без камеры используется направление персонажа или корабля.
 - **Версии разработки** 0.2.1-dev.1 – dev.6 (только локально): поиск по памяти только для чтения (`/memsearch`), чтобы найти, где игра хранит сообщения. Начиная с этой версии он есть только в исследовательских сборках (`RESEARCH=1`) и никогда в опубликованных, потому что запросить его могла бы любая открытая веб-страница.
 - Демонстрационное видео в настоящей игре (`docs/media/`).
+- **`.exe` окна больше нет** (`OlympianPlanetCoords-Overlay.exe`): начиная с v0.2.0-beta всё находится внутри игры, поэтому в пакете теперь только DLL и инструкции. Окно на Python остаётся в репозитории только для лабораторной версии (NMS.py).
 - **Документация на русском:** `README.ru.md` и `INSTRUCTIONS.ru.md` (также в пакете).
 
 ## v0.2.0-beta — 2026-11-27

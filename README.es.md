@@ -30,7 +30,7 @@ Escribe una latitud y una longitud, y obtienes un marcador en el HUD y una flech
 
 ## Estado
 
-**v0.3.0-beta**: un `winmm.dll` que se copia en la carpeta `Binaries` del juego. Todo se ve y se maneja dentro del juego; el programa del recuadro (`OlympianPlanetCoords-Overlay.exe`) sigue incluido, pero es opcional. No necesita Python ni NMS.py. Funciona con No Man's Sky build **186923**; con cualquier otra, el DLL se desactiva solo y el juego funciona normal. Se descarga en la página de [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
+**v0.3.0-beta**: un `winmm.dll` que se copia en la carpeta `Binaries` del juego. Todo se ve y se maneja dentro del juego. No necesita Python ni NMS.py. Funciona con No Man's Sky build **186923**; con cualquier otra, el DLL se desactiva solo y el juego funciona normal. Se descarga en la página de [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
 
 Instalación y uso: [INSTRUCCIONES.md](INSTRUCCIONES.md).
 
@@ -64,8 +64,7 @@ El compromiso de fondo no cambia: crear soluciones y herramientas reales desde l
 - NMS.py / pyMHF — monkeyman192, MIT (los desplazamientos de estructuras del DLL vienen de NMS.py 186923.0 con `dll/tools/gen_offsets.py`; los patrones de funciones son propios, `dll/tools/sigs_186923.json`; ver `dll/tools/NMS.py-LICENSE.txt`).
 - MinHook — Tsuda Kageyu, BSD-2-Clause (`dll/third_party/MinHook-LICENSE.txt`).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, MIT (`dll/third_party/nlohmann/LICENSE.MIT`).
-- Pillow — MIT-CMU (incluido en el `.exe` del recuadro; en la versión de laboratorio se instala aparte).
-- Python (PSF) y el cargador de PyInstaller (GPL con excepción), incluidos en el `.exe` del recuadro.
+- Pillow — MIT-CMU (solo la versión de laboratorio; se instala aparte).
 - Fuentes DSEG7 Classic y Share Tech Mono — SIL Open Font License 1.1 (`overlay/fonts/`, también dentro del DLL).
 
 ## Créditos
@@ -90,7 +89,7 @@ Todos los proyectos: https://github.com/ImMightyZeus
 
 ```
 mod/        mod de NMS.py (versión de laboratorio)
-overlay/    recuadro y flecha (tkinter + Pillow)
+overlay/    recuadro y flecha de la versión de laboratorio (tkinter + Pillow)
 tests/      pruebas que corren sin el juego
 dll/        versión DLL para jugadores (mingw-w64 + MinHook)
 ```

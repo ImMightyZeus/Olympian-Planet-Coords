@@ -26,7 +26,7 @@
 
 ## Состояние
 
-**v0.3.0-beta**: файл `winmm.dll`, который нужно скопировать в папку игры `Binaries`. Всё отображается и управляется внутри игры; программа окна (`OlympianPlanetCoords-Overlay.exe`) по-прежнему входит в пакет, но необязательна. Python и NMS.py не нужны. Работает с No Man's Sky build **186923**; с любой другой сборкой DLL отключается сама, и игра работает как обычно. Скачать можно на странице [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
+**v0.3.0-beta**: файл `winmm.dll`, который нужно скопировать в папку игры `Binaries`. Всё отображается и управляется внутри игры. Python и NMS.py не нужны. Работает с No Man's Sky build **186923**; с любой другой сборкой DLL отключается сама, и игра работает как обычно. Скачать можно на странице [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
 
 Установка и использование: [INSTRUCTIONS.ru.md](INSTRUCTIONS.ru.md).
 
@@ -60,8 +60,7 @@
 - NMS.py / pyMHF — monkeyman192, MIT (смещения структур в DLL взяты из NMS.py 186923.0 через `dll/tools/gen_offsets.py`; шаблоны функций — наши собственные, `dll/tools/sigs_186923.json`; см. `dll/tools/NMS.py-LICENSE.txt`).
 - MinHook — Tsuda Kageyu, BSD-2-Clause (`dll/third_party/MinHook-LICENSE.txt`).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, MIT (`dll/third_party/nlohmann/LICENSE.MIT`).
-- Pillow — MIT-CMU (входит в `.exe` окна; для лабораторной версии устанавливается отдельно).
-- Python (PSF) и загрузчик PyInstaller (GPL с исключением), входят в `.exe` окна.
+- Pillow — MIT-CMU (только лабораторная версия; устанавливается отдельно).
 - Шрифты DSEG7 Classic и Share Tech Mono — SIL Open Font License 1.1 (`overlay/fonts/`, также встроены в DLL).
 
 ## Благодарности

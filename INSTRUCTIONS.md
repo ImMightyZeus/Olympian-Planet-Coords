@@ -12,7 +12,7 @@ Fenrir, because even though he hardly plays anymore, he's still up for talking a
 
 Developed by **MightyZeus**, from Nicaragua. *Español: [INSTRUCCIONES.md](INSTRUCCIONES.md) · Русский: [INSTRUCTIONS.ru.md](INSTRUCTIONS.ru.md).*
 
-> **Beta version.** A DLL you copy next to the game. From this version on, everything is shown and controlled **inside the game**: the `.exe` box is optional. No Python or NMS.py needed. If you find a rough edge, please report it (see the end).
+> **Beta version.** A DLL you copy next to the game. Everything is shown and controlled **inside the game**. No Python or NMS.py needed. If you find a rough edge, please report it (see the end).
 
 ---
 
@@ -30,6 +30,7 @@ Mod for No Man's Sky (PC, Steam, Windows):
 
 ## What's new in v0.3.0-beta
 
+- **The overlay `.exe` is retired:** everything has been inside the game since v0.2.0-beta, so the package now only has the DLL.
 - **Communication station messages from afar:** when you look toward one (about 10° to each side), the box shows its message and how far it is. It works with every communication station the game has loaded around you, even very far away (in testing, more than 170 km), without flying there, pressing Enter or marking anything.
 - **It follows the camera,** not your character: on foot, just look toward it.
 
@@ -47,7 +48,6 @@ Mod for No Man's Sky (PC, Steam, Windows):
 
 ```
 Binaries\winmm.dll                 ← the mod (goes in the game's Binaries folder)
-OlympianPlanetCoords-Overlay.exe   ← optional: the box outside the game, as in v0.1.0
 INSTRUCCIONES.md / INSTRUCTIONS.md / INSTRUCTIONS.ru.md
 LICENSE                            ← GNU GPL v3
 THIRD_PARTY_LICENSES\              ← licenses of third-party components
@@ -60,7 +60,7 @@ SHA256SUMS.txt                     ← hashes to check the files
 2. Copy `Binaries\winmm.dll` from the package into the game's **`Binaries`** folder (the one with `NMS.exe`).
    - If Windows says a `winmm.dll` already exists there, **don't replace it**: it belongs to another mod. Let us know.
    - It works alongside Imperial Galactic Map (IGM uses a different file, `xinput9_1_0.dll`).
-3. Done. The overlay `.exe` is **optional** (for anyone who prefers the box outside the game, in borderless mode). The first time you open it, Windows may show "Windows protected your PC" (SmartScreen) because it isn't digitally signed yet: **More info** → **Run anyway**. You can compare its hash with `SHA256SUMS.txt` (in PowerShell: `Get-FileHash OlympianPlanetCoords-Overlay.exe`).
+3. Done.
 
 ## Every time you play
 
@@ -76,7 +76,6 @@ SHA256SUMS.txt                     ← hashes to check the files
 - **On laptops:** if pressing F9 opens something else (the browser, brightness, volume…), that is the key's special function on your keyboard. Use **Fn + F9**, turn on your laptop's Fn lock, or pick another key in Settings.
 - The bearing is relative to the planet's north. The arrow is relative to where you're facing (your character on foot or your ship's front): straight up means the destination is ahead.
 - **Communication station messages:** look toward a communication station (the "…" bubble) and the box adds two lines: **MESSAGE** with its text and, below, its distance. If several are in that direction, it shows the one closest to the center of your view. It also shows your own, even though the game hides their icon from afar. To turn this off: in `datos.json` (see below), inside `"settings"`, set `"comm_messages": false`.
-- If you ever want to turn off the in-game box (and go back to the `.exe`): in `%LOCALAPPDATA%\OlympianPlanetCoords\datos.json`, inside `"settings"`, set `"ingame_box": false`.
 
 ## Game version
 
@@ -119,8 +118,7 @@ Full texts in `THIRD_PARTY_LICENSES\`.
 - MinHook — Tsuda Kageyu, BSD-2-Clause license (inside the DLL).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, MIT license (inside the DLL).
 - Game data positions taken from NMS.py / pyMHF — monkeyman192, MIT license (the function patterns are our own).
-- Inside the `.exe` (optional): Python (PSF license), Pillow (MIT-CMU license) and the PyInstaller bootloader (GPL with exception).
-- DSEG7 Classic (keshikan) and Share Tech Mono (Carrois Type Design) fonts — SIL Open Font License 1.1 (inside the DLL and the `.exe`).
+- DSEG7 Classic (keshikan) and Share Tech Mono (Carrois Type Design) fonts — SIL Open Font License 1.1 (inside the DLL).
 
 ## Other MightyZeus projects for No Man's Sky
 

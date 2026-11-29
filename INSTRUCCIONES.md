@@ -12,7 +12,7 @@ Fenrir, porque aunque ya casi no juega, aún se presta a conversar sobre mis ave
 
 Desarrollado por **MightyZeus**, originario de Nicaragua. *English: [INSTRUCTIONS.md](INSTRUCTIONS.md) · Русский: [INSTRUCTIONS.ru.md](INSTRUCTIONS.ru.md).*
 
-> **Versión beta.** Un DLL que se copia junto al juego. Desde esta versión todo se ve y se maneja **dentro del juego**: el recuadro `.exe` es opcional. No necesita Python ni NMS.py. Si encuentras algún detalle, repórtalo (ver al final).
+> **Versión beta.** Un DLL que se copia junto al juego. Todo se ve y se maneja **dentro del juego**. No necesita Python ni NMS.py. Si encuentras algún detalle, repórtalo (ver al final).
 
 ---
 
@@ -30,6 +30,7 @@ Mod para No Man's Sky (PC, Steam, Windows):
 
 ## Novedades de la v0.3.0-beta
 
+- **Se retira el `.exe` del recuadro:** desde la v0.2.0-beta todo está dentro del juego, así que el paquete ahora solo trae el DLL.
 - **Mensajes de las estaciones de comunicaciones desde lejos:** cuando miras hacia una (unos 10° a cada lado), el recuadro muestra su mensaje y a qué distancia está. Funciona con todas las estaciones de comunicaciones que el juego tiene cargadas a tu alrededor, aunque estén muy lejos (en las pruebas, a más de 170 km), sin volar hasta ellas, sin Enter y sin marcar nada.
 - **Sigue la cámara,** no a tu personaje: a pie, basta con mirar hacia ella.
 
@@ -47,7 +48,6 @@ Mod para No Man's Sky (PC, Steam, Windows):
 
 ```
 Binaries\winmm.dll                 ← el mod (va en la carpeta Binaries del juego)
-OlympianPlanetCoords-Overlay.exe   ← opcional: el recuadro fuera del juego, como en la v0.1.0
 INSTRUCCIONES.md / INSTRUCTIONS.md / INSTRUCTIONS.ru.md
 LICENSE                            ← GNU GPL v3
 THIRD_PARTY_LICENSES\              ← licencias de los componentes de terceros
@@ -60,7 +60,7 @@ SHA256SUMS.txt                     ← huellas para comprobar los archivos
 2. Copia `Binaries\winmm.dll` del paquete a la carpeta **`Binaries`** del juego (la que contiene `NMS.exe`).
    - Si Windows dice que ya existe un `winmm.dll` ahí, **no lo reemplances**: es de otro mod. Avísanos.
    - Funciona junto a Imperial Galactic Map (IGM usa otro archivo, `xinput9_1_0.dll`).
-3. Listo. El `.exe` del recuadro es **opcional** (para quien prefiera el recuadro fuera del juego, en modo sin bordes). La primera vez que lo abras, Windows puede mostrar "Windows protegió su PC" (SmartScreen) porque todavía no tiene firma digital: **Más información** → **Ejecutar de todas formas**. Puedes comparar su huella con `SHA256SUMS.txt` (en PowerShell: `Get-FileHash OlympianPlanetCoords-Overlay.exe`).
+3. Listo.
 
 ## Cada vez que juegues
 
@@ -76,7 +76,6 @@ SHA256SUMS.txt                     ← huellas para comprobar los archivos
 - **En laptops:** si al pulsar F9 se abre otra cosa (el navegador, el brillo, el volumen…), es la función especial de esa tecla en tu teclado. Usa **Fn + F9**, activa el bloqueo de Fn de tu laptop o elige otra tecla en Ajustes.
 - El rumbo es respecto al norte del planeta. La flecha es respecto a hacia donde miras (tu personaje a pie o el frente de tu nave): de frente, el destino está delante.
 - **Mensajes de las estaciones de comunicaciones:** mira hacia una estación de comunicaciones (el globo con "…") y el recuadro agrega dos líneas: **MENSAJE** con su texto y, debajo, su distancia. Si hay varias en esa dirección, muestra la más cercana al centro de tu vista. También muestra las tuyas, aunque el juego esconda su ícono de lejos. Para apagarlo: en `datos.json` (ver abajo), dentro de `"settings"`, pon `"comm_messages": false`.
-- Si alguna vez quieres apagar el recuadro dentro del juego (y volver al `.exe`): en `%LOCALAPPDATA%\OlympianPlanetCoords\datos.json`, dentro de `"settings"`, pon `"ingame_box": false`.
 
 ## Versión del juego
 
@@ -119,8 +118,7 @@ Textos completos en `THIRD_PARTY_LICENSES\`.
 - MinHook — Tsuda Kageyu, licencia BSD-2-Clause (dentro del DLL).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, licencia MIT (dentro del DLL).
 - Posiciones de los datos del juego tomadas de NMS.py / pyMHF — monkeyman192, licencia MIT (los patrones de funciones son propios).
-- Dentro del `.exe` (opcional): Python (licencia PSF), Pillow (licencia MIT-CMU) y el cargador de PyInstaller (GPL con excepción).
-- Fuentes DSEG7 Classic (keshikan) y Share Tech Mono (Carrois Type Design) — SIL Open Font License 1.1 (dentro del DLL y del `.exe`).
+- Fuentes DSEG7 Classic (keshikan) y Share Tech Mono (Carrois Type Design) — SIL Open Font License 1.1 (dentro del DLL).
 
 ## Otros proyectos de MightyZeus para No Man's Sky
 
