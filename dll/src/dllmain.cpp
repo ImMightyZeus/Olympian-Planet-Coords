@@ -45,6 +45,7 @@
 
 #include <atomic>
 #include <thread>
+#include <mutex>
 #include <cmath>
 #include <memory>
 
@@ -62,7 +63,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.1-dev.2"
+#define OLYMPIAN_VERSION "0.2.1-dev.3"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -77,6 +78,9 @@ HMODULE g_real_winmm = nullptr;
 FILE* g_log = nullptr;
 std::wstring g_log_dir;  // carpeta del registro (para memsearch.json)
 std::atomic<bool> g_memsearch_busy{false};
+std::mutex g_view_lock;  // ultima vista del juego (para comparar con las comm balls)
+olympian::GameView g_last_view;
+bool g_have_last_view = false;
 std::string g_memsearch_query;  // solo informativo
 CRITICAL_SECTION g_log_lock;
 
@@ -280,7 +284,12 @@ void HookedUpdate(void* arg) {
                 }
             }
         }
-        if (ok) ++g_frames_with_game;
+        if (ok) {
+            ++g_frames_with_game;
+            std::lock_guard<std::mutex> lk(g_view_lock);
+            g_last_view = view;
+            g_have_last_view = true;
+        }
         g_core->Tick(ok ? &view : nullptr, static_cast<double>(GetTickCount64()) / 1000.0);
         int vk = g_core->HotkeyVk();
         // GetAsyncKeyState verdadero: el del juego devuelve "nada" mientras el panel captura el teclado.
@@ -595,7 +604,46 @@ DWORD WINAPI Worker(LPVOID) {
             if (req.method == "GET" && req.path == std::string(olympian::kRoutePrefix) + "memsearch") {
                 auto it = req.query.find("q");
                 std::string q = it == req.query.end() ? "" : it->second;
-                std::wstring file = g_log_dir + L"\\memsearch.json";
+                const bool beacons = req.query.count("beacons") > 0;
+                std::wstring file = g_log_dir + (beacons ? L"\\beacons.json" : L"\\memsearch.json");
+                if (beacons) {
+                    bool expected = false;
+                    if (!g_memsearch_busy.compare_exchange_strong(expected, true))
+                        return olympian::HttpResponse{200, olympian::Json{{"status", "ya hay una busqueda en curso"}}.dump()};
+                    g_memsearch_query = "comm balls";
+                    olympian::Json extra;
+                    {
+                        std::lock_guard<std::mutex> lk(g_view_lock);
+                        const auto& v = g_last_view;
+                        auto vec = [](const geo::Vec3& p) { return olympian::Json{p.x, p.y, p.z}; };
+                        extra = {{"have_view", g_have_last_view}, {"location", v.location},
+                                 {"player_pos", vec(v.tm_pos)}, {"player_at", vec(v.tm_at)}, {"player_up", vec(v.tm_up)},
+                                 {"graphics_local", vec(v.graphics_local)}, {"graphics_offset", vec(v.graphics_offset)},
+                                 {"nearest_planet_pos", vec(v.nearest_planet_pos)}, {"nearest_planet_index", v.nearest_planet_index},
+                                 {"ua", olympian::UniverseAddress(v.reality, v.voxel_x, v.voxel_y, v.voxel_z, v.system)}};
+                    }
+                    std::string ex = extra.dump();
+                    std::thread([file, ex]() {
+                        MODULEINFO mi{};
+                        GetModuleInformation(GetCurrentProcess(), GetModuleHandleW(nullptr), &mi, sizeof(mi));
+                        Log("[memsearch] comm balls: buscando...");
+                        std::string r = olympian::BeaconChainJson(reinterpret_cast<uintptr_t>(mi.lpBaseOfDll), mi.SizeOfImage, ex);
+                        olympian::Json j = olympian::Json::parse(r, nullptr, false);
+                        if (!j.is_discarded())
+                            Log("[memsearch] comm balls: %d encontradas, %d niveles, llego a NMS.exe: %s, %.1f s",
+                                j.contains("beacons") ? static_cast<int>(j["beacons"].size()) : -1,
+                                j.contains("levels") ? static_cast<int>(j["levels"].size()) : 0,
+                                j.value("reached_nms_exe", false) ? "si" : "no", j.value("seconds", 0.0));
+                        if (FILE* f = _wfopen(file.c_str(), L"wb")) {
+                            fwrite(r.data(), 1, r.size(), f);
+                            fclose(f);
+                        }
+                        g_memsearch_busy = false;
+                    }).detach();
+                    return olympian::HttpResponse{200, olympian::Json{{"status", "busqueda de comm balls iniciada"},
+                        {"ver_resultado", std::string("http://localhost:5000") + olympian::kRoutePrefix + "memsearch?result=beacons"}}.dump(2)};
+                }
+                if (req.query.count("result") && req.query.at("result") == "beacons") file = g_log_dir + L"\\beacons.json";
                 if (q.empty()) {  // estado / ultimo resultado
                     if (g_memsearch_busy) return olympian::HttpResponse{200, olympian::Json{{"status", "buscando"}, {"query", g_memsearch_query}}.dump()};
                     std::string r;

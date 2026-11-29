@@ -21,4 +21,14 @@ namespace olympian {
 // Devuelve el resultado en JSON. module_base/size: NMS.exe (para traducir punteros a desplazamientos).
 std::string MemSearchJson(const std::string& query_utf8, uintptr_t module_base, uintptr_t module_size);
 
+// Comm balls (cGcMsgBeacon): las encuentra por su tipo (bloque de std::make_shared, vtable sacada del RTTI
+// de NMS.exe al momento, sin direcciones fijas) y sigue hacia atras quien las apunta, nivel por nivel,
+// hasta llegar a NMS.exe (direccion fija = camino rapido para leerlas despues). Solo lectura.
+// extra: JSON que se agrega tal cual al resultado (posicion del jugador en ese momento).
+std::string BeaconChainJson(uintptr_t module_base, uintptr_t module_size, const std::string& extra_json);
+
+// Para las pruebas: busca en una imagen el vtable de una clase por su nombre RTTI (".?AV...@@").
+// Devuelve la direccion del vtable o 0.
+uintptr_t FindVtableByRtti(uintptr_t image_base, uintptr_t image_size, const char* rtti_name);
+
 }  // namespace olympian

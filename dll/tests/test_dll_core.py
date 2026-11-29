@@ -141,7 +141,7 @@ def test_coords_igual_que_python(exe):
     h = Harness([exe, "core", path])
     s = h.ask({"none": True, "t": 0})
     assert s["on_planet"] is False and s["reason"] == "esperando al juego" and s["lat"] is None, s
-    assert s["version"] == "0.2.1-dev.2" and s["lang"] == "es" and s["hotkey"] == "f9", s
+    assert s["version"] == "0.2.1-dev.3" and s["lang"] == "es" and s["hotkey"] == "f9", s
     assert s["hotkey_saved"] == "f9" and s["input_request_id"] == 0, s
     assert s["history"] == [] and s["last_result"] == {"ok": None, "message": "", "seq": 0}
     for lat, lon in ((12.3456, -45.6789), (-80.1, 179.9), (0.0, 0.0), (45.0, -179.99), (89.0, 10.0)):
@@ -812,6 +812,25 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
         assert json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/memsearch?q=ab",
                                                  timeout=5).read()).get("error"), "q corto debe dar error"
         assert os.path.exists(os.path.join(game, "Olympian", "memsearch.json"))
+        # comm balls: las encuentra por su tipo (RTTI) y sigue el camino hasta el puntero global del exe
+        st = json.loads(urllib.request.urlopen(base + "?beacons=1", timeout=3).read())
+        assert st["status"] == "busqueda de comm balls iniciada", st
+        bj = {}
+        for _ in range(240):
+            bj = json.loads(urllib.request.urlopen(base + "?result=beacons", timeout=3).read())
+            if "levels" in bj or "ctl_vtable" in bj and bj.get("ctl_vtable") == "no encontrado":
+                break
+            time.sleep(0.5)
+        assert bj.get("ctl_vtable", "").startswith("NMS.exe+0x"), bj
+        texts = sorted(b["text"] for b in bj["beacons"])
+        assert texts == ["Hola DreamXplorer", "Segunda bola"], bj["beacons"]
+        b0 = [b for b in bj["beacons"] if b["text"] == "Hola DreamXplorer"][0]
+        assert abs(b0["pos"][0] - 9359.073) < 0.01 and abs(b0["pos"][2] + 131864.42) < 0.1, b0
+        assert bj["reached_nms_exe"] is True, json.dumps(bj["levels"], indent=1)[:3000]
+        last = bj["levels"][-1]["refs"]
+        assert any(r.get("nms_exe") and r["field_offset"] == "0x28" for r in last), last
+        assert bj["extra"]["have_view"] is True and len(bj["extra"]["player_pos"]) == 3, bj["extra"]
+        assert os.path.exists(os.path.join(game, "Olympian", "beacons.json"))
         out, _ = p.communicate(timeout=30)
         assert "timeGetTime=" in out and "frames=" in out, out  # el winmm real sigue funcionando
         log = open(os.path.join(game, "Olympian", "olympian.log"), encoding="utf-8").read()

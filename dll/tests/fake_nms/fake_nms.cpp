@@ -1,3 +1,4 @@
+#include <cstdint>
 // "NMS.exe" falso para probar el DLL completo bajo Wine: version 186923, los patrones de las
 // funciones del juego en .text y un cGcApplication armado en memoria con los desplazamientos reales.
 // Fake "NMS.exe" to test the whole DLL under Wine.
@@ -48,6 +49,10 @@ static unsigned char g_app[0x100];
 static unsigned char g_decoy[0x100];  // otro cTkFSM (no es la aplicacion)
 static unsigned char g_decoy_data[0x1000];
 static unsigned char* g_data;
+alignas(16) static unsigned char g_rtti_td[0x80];
+alignas(16) static unsigned char g_rtti_col[0x20];
+alignas(16) static uint64_t g_rtti_vt[4];
+static void* volatile g_beacon_mgr;  // "puntero global" al gestor de comm balls
 
 static void put3(unsigned char* p, double x, double y, double z) {
     float f[3] = {(float)x, (float)y, (float)z};
@@ -63,6 +68,38 @@ int main(int argc, char** argv) {
     fflush(stdout);
     volatile void* keep = (void*)&FakeSignatures;
     (void)keep;
+    // comm balls falsas con RTTI al estilo MSVC (como en el NMS.exe real): TypeDescriptor, COL y vtable
+    // en la imagen; bloques de make_shared en el heap; arreglo de shared_ptr; "gestor" en el heap con el
+    // arreglo en +0x28; y un puntero global en la imagen al gestor. El DLL debe seguir todo el camino.
+    {
+        uintptr_t img = (uintptr_t)GetModuleHandleW(nullptr);
+        static const char nm[] = ".?AV?$_Ref_count_obj2@VcGcMsgBeacon@@@std@@";
+        memcpy(g_rtti_td + 16, nm, sizeof(nm));
+        uint32_t col[6] = {1, 0, 0, (uint32_t)((uintptr_t)g_rtti_td - img), 0, (uint32_t)((uintptr_t)g_rtti_col - img)};
+        memcpy(g_rtti_col, col, sizeof(col));
+        g_rtti_vt[0] = (uint64_t)(uintptr_t)g_rtti_col;
+        const char* texts[2] = {"Hola DreamXplorer", "Segunda bola"};
+        unsigned char* arr = (unsigned char*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x40);
+        for (int k = 0; k < 2; ++k) {
+            unsigned char* ctl = (unsigned char*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x100);
+            uint64_t vt = (uint64_t)(uintptr_t)&g_rtti_vt[1];
+            memcpy(ctl, &vt, 8);
+            uint32_t one = 1;
+            memcpy(ctl + 8, &one, 4);
+            memcpy(ctl + 12, &one, 4);
+            float pos[4] = {9359.073f + k, -7751.4214f, -131864.42f, 1.0f};
+            memcpy(ctl + 0x10, pos, 16);
+            strcpy((char*)ctl + 0x10 + 0x2c, texts[k]);
+            uint64_t obj = (uint64_t)(uintptr_t)(ctl + 0x10), c = (uint64_t)(uintptr_t)ctl;
+            memcpy(arr + 16 * k, &obj, 8);
+            memcpy(arr + 16 * k + 8, &c, 8);
+        }
+        unsigned char* mgr = (unsigned char*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x100);
+        uint64_t ap = (uint64_t)(uintptr_t)arr, an = 2;
+        memcpy(mgr + 0x28, &ap, 8);
+        memcpy(mgr + 0x30, &an, 8);
+        g_beacon_mgr = mgr;
+    }
     // "mensaje de baliza" de prueba para memsearch: objeto en el heap con un puntero al exe y texto UTF-16
     {
         unsigned char* msg = (unsigned char*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x200);
