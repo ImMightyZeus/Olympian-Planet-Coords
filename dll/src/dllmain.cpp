@@ -44,6 +44,7 @@
 #include <vector>
 
 #include <atomic>
+#include <thread>
 #include <cmath>
 #include <memory>
 
@@ -61,7 +62,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.1-dev.1"
+#define OLYMPIAN_VERSION "0.2.1-dev.2"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -75,6 +76,8 @@ HMODULE g_self = nullptr;
 HMODULE g_real_winmm = nullptr;
 FILE* g_log = nullptr;
 std::wstring g_log_dir;  // carpeta del registro (para memsearch.json)
+std::atomic<bool> g_memsearch_busy{false};
+std::string g_memsearch_query;  // solo informativo
 CRITICAL_SECTION g_log_lock;
 
 UINT WINAPI MissingExport() { return 0; }  // export que no existe en este Windows
@@ -587,23 +590,47 @@ DWORD WINAPI Worker(LPVOID) {
         kHttpPort,
         [](const olympian::HttpRequest& req) {
             // Investigacion (solo lectura): buscar un texto en la memoria del juego. Ver mem_search.hpp.
+            // Corre aparte (tarda): la respuesta es inmediata; el resultado queda en memsearch.json y en
+            // .../memsearch sin "q". Solo una busqueda a la vez (el navegador repite peticiones lentas).
             if (req.method == "GET" && req.path == std::string(olympian::kRoutePrefix) + "memsearch") {
                 auto it = req.query.find("q");
                 std::string q = it == req.query.end() ? "" : it->second;
-                MODULEINFO mi{};
-                GetModuleInformation(GetCurrentProcess(), GetModuleHandleW(nullptr), &mi, sizeof(mi));
-                Log("[memsearch] buscando \"%s\"...", q.c_str());
-                std::string r = olympian::MemSearchJson(q, reinterpret_cast<uintptr_t>(mi.lpBaseOfDll), mi.SizeOfImage);
-                olympian::Json j = olympian::Json::parse(r, nullptr, false);
-                if (!j.is_discarded() && j.contains("hits"))
-                    Log("[memsearch] \"%s\": %d resultados en %.1f s (%.0f MB)", q.c_str(),
-                        static_cast<int>(j["hits"].size()), j.value("seconds", 0.0), j.value("mb_scanned", 0.0));
-                // copia completa junto al registro, para mandarla
-                if (FILE* f = _wfopen((g_log_dir + L"\\memsearch.json").c_str(), L"wb")) {
-                    fwrite(r.data(), 1, r.size(), f);
-                    fclose(f);
+                std::wstring file = g_log_dir + L"\\memsearch.json";
+                if (q.empty()) {  // estado / ultimo resultado
+                    if (g_memsearch_busy) return olympian::HttpResponse{200, olympian::Json{{"status", "buscando"}, {"query", g_memsearch_query}}.dump()};
+                    std::string r;
+                    if (FILE* f = _wfopen(file.c_str(), L"rb")) {
+                        char b[65536];
+                        size_t n;
+                        while ((n = fread(b, 1, sizeof(b), f)) > 0) r.append(b, n);
+                        fclose(f);
+                    }
+                    if (r.empty()) r = olympian::Json{{"status", "sin resultado todavia"}}.dump();
+                    return olympian::HttpResponse{200, r};
                 }
-                return olympian::HttpResponse{200, r};
+                if (q.size() < 4 || q.size() > 200)
+                    return olympian::HttpResponse{200, olympian::Json{{"error", "q: entre 4 y 200 letras"}}.dump()};
+                bool expected = false;
+                if (!g_memsearch_busy.compare_exchange_strong(expected, true))
+                    return olympian::HttpResponse{200, olympian::Json{{"status", "ya hay una busqueda en curso"}, {"query", g_memsearch_query}}.dump()};
+                g_memsearch_query = q;
+                std::thread([q, file]() {
+                    MODULEINFO mi{};
+                    GetModuleInformation(GetCurrentProcess(), GetModuleHandleW(nullptr), &mi, sizeof(mi));
+                    Log("[memsearch] buscando \"%s\"...", q.c_str());
+                    std::string r = olympian::MemSearchJson(q, reinterpret_cast<uintptr_t>(mi.lpBaseOfDll), mi.SizeOfImage);
+                    olympian::Json j = olympian::Json::parse(r, nullptr, false);
+                    if (!j.is_discarded() && j.contains("hits"))
+                        Log("[memsearch] \"%s\": %d resultados en %.1f s (%.0f MB)", q.c_str(),
+                            static_cast<int>(j["hits"].size()), j.value("seconds", 0.0), j.value("mb_scanned", 0.0));
+                    if (FILE* f = _wfopen(file.c_str(), L"wb")) {
+                        fwrite(r.data(), 1, r.size(), f);
+                        fclose(f);
+                    }
+                    g_memsearch_busy = false;
+                }).detach();
+                return olympian::HttpResponse{200, olympian::Json{{"status", "busqueda iniciada"}, {"query", q},
+                    {"ver_resultado", std::string("http://localhost:5000") + olympian::kRoutePrefix + "memsearch"}}.dump(2)};
             }
             olympian::Json extra = g_debug_extra;
             extra["dll"]["frames"] = g_frames.load();

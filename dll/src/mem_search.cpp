@@ -64,12 +64,15 @@ std::string MemSearchJson(const std::string& query, uintptr_t mod_base, uintptr_
             p16.push_back(static_cast<unsigned char>((c >> 8) & 0xFF));
         }
     }
-    auto low = [](unsigned char c) { return static_cast<unsigned char>(std::tolower(c)); };
+    // tabla de minusculas (std::tolower por cada byte era lento: 15 GB tardaban 3 minutos)
+    unsigned char lt[256];
+    for (int c = 0; c < 256; ++c) lt[c] = static_cast<unsigned char>(c >= 'A' && c <= 'Z' ? c + 32 : c);
     auto match = [&](const unsigned char* d, const std::vector<unsigned char>& p) {
-        for (size_t i = 0; i < p.size(); ++i)
-            if (low(d[i]) != low(p[i])) return false;
+        for (size_t i = 1; i < p.size(); ++i)
+            if (lt[d[i]] != lt[p[i]]) return false;
         return true;
     };
+    const unsigned char first = lt[p8[0]];  // UTF-8 y UTF-16 empiezan con el mismo byte
     std::vector<unsigned char> buf(kChunk + 512);
     // Copias propias del texto buscado (no son del juego)
     auto own = [&](uintptr_t at) {
@@ -105,6 +108,7 @@ std::string MemSearchJson(const std::string& query, uintptr_t mod_base, uintptr_
             scanned += std::min<uintptr_t>(kChunk, size - off);
             size_t limit = std::min<size_t>(n, kChunk);
             for (size_t i = 0; i < limit && found.size() < kMaxHits; ++i) {
+                if (lt[buf[i]] != first) continue;
                 bool w8 = i + p8.size() <= n && match(&buf[i], p8);
                 bool w16 = !w8 && i + p16.size() <= n && match(&buf[i], p16);
                 if (!w8 && !w16) continue;
