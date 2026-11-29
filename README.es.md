@@ -5,7 +5,7 @@
 <p align="center">Coordenadas del planeta en vivo y destinos por planeta para <b>No Man's Sky</b> en Windows.<br>
 Escribe una latitud y una longitud, y obtienes un marcador en el HUD y una flecha 3D que te guía hasta ahí.</p>
 
-<p align="center"><a href="README.md">Read in English</a> · <a href="INSTRUCCIONES.md">Instrucciones</a> · <a href="CHANGELOG.md">Registro de cambios</a></p>
+<p align="center"><a href="README.md">Read in English</a> · <a href="README.ru.md">Читать на русском</a> · <a href="INSTRUCCIONES.md">Instrucciones</a> · <a href="CHANGELOG.md">Registro de cambios</a></p>
 
 ## Míralo en acción
 

@@ -10,7 +10,7 @@ Pangro Daer Barun D'Gross, for continuing to corrupt me with video games.
 Fenrir, because even though he hardly plays anymore, he's still up for talking about my adventures and misadventures.
 ```
 
-Developed by **MightyZeus**, from Nicaragua. *Español: [INSTRUCCIONES.md](INSTRUCCIONES.md).*
+Developed by **MightyZeus**, from Nicaragua. *Español: [INSTRUCCIONES.md](INSTRUCCIONES.md) · Русский: [INSTRUCTIONS.ru.md](INSTRUCTIONS.ru.md).*
 
 > **Beta version.** A DLL you copy next to the game. From this version on, everything is shown and controlled **inside the game**: the `.exe` box is optional. No Python or NMS.py needed. If you find a rough edge, please report it (see the end).
 
@@ -48,7 +48,7 @@ Mod for No Man's Sky (PC, Steam, Windows):
 ```
 Binaries\winmm.dll                 ← the mod (goes in the game's Binaries folder)
 OlympianPlanetCoords-Overlay.exe   ← optional: the box outside the game, as in v0.1.0
-INSTRUCCIONES.md / INSTRUCTIONS.md
+INSTRUCCIONES.md / INSTRUCTIONS.md / INSTRUCTIONS.ru.md
 LICENSE                            ← GNU GPL v3
 THIRD_PARTY_LICENSES\              ← licenses of third-party components
 SHA256SUMS.txt                     ← hashes to check the files

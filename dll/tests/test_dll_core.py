@@ -483,6 +483,10 @@ def test_comm_ball_en_la_mira_y_en_el_recuadro(exe):
     lines = h.ask({"box": {"comm_message": {"text": "Hello", "distance_m": 90004.0}}})["text"].split("\n")
     assert "\x19MESSAGE\tHello" in lines and "\x1c90.0 km away" in lines, lines
     assert "MESSAGE" not in h.ask({"box": True})["text"]  # sin comm ball en la mira, nada
+    # ruso: СООБЩЕНИЕ y la distancia sola (como la fila del destino en ruso: "{dist} · курс ...")
+    h.ask({"put": "lang", "query": {"code": "ru"}})
+    lines = h.ask({"box": {"comm_message": {"text": "Привет", "distance_m": 4122.0}}})["text"].split("\n")
+    assert "\x19СООБЩЕНИЕ\tПривет" in lines and "\x1c4.1 km" in lines, lines
     h.close()
 
 

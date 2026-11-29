@@ -118,7 +118,7 @@ jobs:
           mkdir -p "$P/Binaries" "$P/THIRD_PARTY_LICENSES"
           cp art/dll/winmm.dll "$P/Binaries/winmm.dll"
           cp art/overlay/OlympianPlanetCoords-Overlay.exe "$P/"
-          cp INSTRUCCIONES.md INSTRUCTIONS.md LICENSE "$P/"
+          cp INSTRUCCIONES.md INSTRUCTIONS.md INSTRUCTIONS.ru.md LICENSE "$P/"
           cp art/overlay/licenses/* "$P/THIRD_PARTY_LICENSES/"
           cp dll/third_party/MinHook-LICENSE.txt "$P/THIRD_PARTY_LICENSES/"
           cp dll/third_party/nlohmann/LICENSE.MIT "$P/THIRD_PARTY_LICENSES/nlohmann-json-LICENSE.MIT.txt"

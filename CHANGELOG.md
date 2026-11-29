@@ -1,4 +1,4 @@
-# Changelog / Registro de cambios
+# Changelog / Registro de cambios / Список изменений
 
 ## v0.3.0-beta — 2026-11-29
 
@@ -8,6 +8,7 @@
 - **Sigue la cámara:** para saber hacia dónde miras usa la cámara del juego (`cGcCameraManager`, también por patrón), no el personaje: a pie basta con mover la vista. En la matriz de la cámara del juego la dirección guardada apunta hacia atrás; el mod la invierte (`"camera_flip": true` la deja como viene, por si algún día cambia). Sin cámara, usa hacia dónde mira el personaje o la nave.
 - **Versiones de desarrollo** 0.2.1-dev.1 a dev.6 (solo locales): búsqueda de solo lectura en la memoria (`/memsearch`) para averiguar dónde guarda el juego los mensajes. Desde esta versión solo existe en compilaciones de investigación (`RESEARCH=1`): nunca en las publicadas, porque cualquier página web abierta podría pedirla.
 - Video de demostración en el juego real (`docs/media/`).
+- **Documentación en ruso:** `README.ru.md` e `INSTRUCTIONS.ru.md` (también en el paquete). Desde esta versión los textos públicos van en español, inglés y ruso.
 
 **English**
 - **Communication station messages from afar:** when you look toward one (about 10° to each side), the box adds **MESSAGE** with its text and, below, its distance. It works with every one the game has loaded around you (in testing, more than 170 km away), without flying there, pressing Enter or marking anything. If several are in that direction, it shows the one closest to the center of your view. It also shows your own, even though the game hides their icon from afar. Turn it off with `"comm_messages": false` in `datos.json`.
@@ -15,6 +16,15 @@
 - **Follows the camera:** to know where you're looking it uses the game's camera (`cGcCameraManager`, also by pattern), not your character: on foot, just move the view. In the game's camera matrix the stored direction points backwards; the mod flips it (`"camera_flip": true` keeps it as is, in case it ever changes). Without the camera it uses where your character or ship is facing.
 - **Development builds** 0.2.1-dev.1 to dev.6 (local only): a read-only memory search (`/memsearch`) to find where the game keeps the messages. From this version on it only exists in research builds (`RESEARCH=1`), never in published ones, because any open web page could request it.
 - Demo video in the real game (`docs/media/`).
+- **Russian documentation:** `README.ru.md` and `INSTRUCTIONS.ru.md` (also in the package). From this version on, public texts are in Spanish, English and Russian.
+
+**Русский**
+- **Сообщения станций связи издалека:** когда вы смотрите на станцию (примерно 10° в каждую сторону), окно добавляет **СООБЩЕНИЕ** с её текстом, а под ним — расстояние. Работает со всеми станциями, которые игра загрузила вокруг вас (в тестах — больше 170 км), без полёта к ним, без Enter и без отметок. Если в этом направлении несколько станций, показывается та, что ближе всего к центру обзора. Показываются и ваши собственные, хотя игра скрывает их значок издалека. Отключается через `"comm_messages": false` в `datos.json`.
+- **Как это работает:** только чтение. Мод находит список сообщений игры (`cGcMsgBeaconManager`, внутри `mGameState`) по нашему собственному шаблону, который ищется при запуске; у каждой станции берёт положение и текст. Если шаблон не найден (другая сборка игры), эта функция остаётся выключенной, а остальной мод работает как раньше.
+- **Ориентируется на камеру:** чтобы понять, куда вы смотрите, мод использует камеру игры (`cGcCameraManager`, тоже по шаблону), а не персонажа: пешком достаточно повернуть взгляд. В матрице камеры игры сохранённое направление смотрит назад; мод его разворачивает (`"camera_flip": true` оставляет как есть, на случай если это когда-нибудь изменится). Без камеры используется направление персонажа или корабля.
+- **Версии разработки** 0.2.1-dev.1 – dev.6 (только локально): поиск по памяти только для чтения (`/memsearch`), чтобы найти, где игра хранит сообщения. Начиная с этой версии он есть только в исследовательских сборках (`RESEARCH=1`) и никогда в опубликованных, потому что запросить его могла бы любая открытая веб-страница.
+- Демонстрационное видео в настоящей игре (`docs/media/`).
+- **Документация на русском:** `README.ru.md` и `INSTRUCTIONS.ru.md` (также в пакете).
 
 ## v0.2.0-beta — 2026-11-27
 

@@ -5,7 +5,7 @@
 <p align="center">Live planet coordinates and per-planet destinations for <b>No Man's Sky</b> on Windows.<br>
 Type a latitude and longitude, get a HUD marker and a 3D arrow that guides you there.</p>
 
-<p align="center"><a href="README.es.md">Leer en español</a> · <a href="INSTRUCTIONS.md">Instructions</a> · <a href="CHANGELOG.md">Changelog</a></p>
+<p align="center"><a href="README.es.md">Leer en español</a> · <a href="README.ru.md">Читать на русском</a> · <a href="INSTRUCTIONS.md">Instructions</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
 ## See it in action
 
