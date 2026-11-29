@@ -119,8 +119,22 @@ static int RunCore(const std::string& path, const std::string& system_lang = "es
             std::cout << Json{{"faces", faces}, {"ring_r", g.ring_r}, {"sphere", sphere}}.dump() << "\n" << std::flush;
             continue;
         }
+        if (f.contains("sight")) {  // comm ball en la mira (geo::PickInSight)
+            const Json& q = f["sight"];
+            auto v3 = [](const Json& a) { return geo::Vec3{a[0].get<double>(), a[1].get<double>(), a[2].get<double>()}; };
+            std::vector<geo::Vec3> pts;
+            for (const auto& p : q["points"]) pts.push_back(v3(p));
+            double ang = -1, dist = -1;
+            int i = geo::PickInSight(v3(q["origin"]), v3(q["center"]), v3(q["at"]), q.value("flip", false),
+                                     q.value("on_planet", true), pts.data(), static_cast<int>(pts.size()),
+                                     q.value("max_deg", 10.0), &ang, &dist);
+            std::cout << Json{{"index", i}, {"angle", ang}, {"dist", dist}}.dump() << "\n" << std::flush;
+            continue;
+        }
         if (f.contains("box")) {  // texto del recuadro de siempre (panel cerrado)
             Json snap = Json::parse(core.CoordsJson());
+            if (f["box"].is_object())  // datos extra del DLL (p. ej. comm_message)
+                for (auto it = f["box"].begin(); it != f["box"].end(); ++it) snap[it.key()] = it.value();
             std::cout << Json{{"text", olympian::BoxLines(snap, core.Lang())}}.dump(-1, ' ', false, Json::error_handler_t::replace)
                       << "\n" << std::flush;
             continue;

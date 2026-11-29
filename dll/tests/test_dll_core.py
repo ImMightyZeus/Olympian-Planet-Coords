@@ -141,7 +141,7 @@ def test_coords_igual_que_python(exe):
     h = Harness([exe, "core", path])
     s = h.ask({"none": True, "t": 0})
     assert s["on_planet"] is False and s["reason"] == "esperando al juego" and s["lat"] is None, s
-    assert s["version"] == "0.2.1-dev.3" and s["lang"] == "es" and s["hotkey"] == "f9", s
+    assert s["version"] == "0.2.1-dev.4" and s["lang"] == "es" and s["hotkey"] == "f9", s
     assert s["hotkey_saved"] == "f9" and s["input_request_id"] == 0, s
     assert s["history"] == [] and s["last_result"] == {"ok": None, "message": "", "seq": 0}
     for lat, lon in ((12.3456, -45.6789), (-80.1, 179.9), (0.0, 0.0), (45.0, -179.99), (89.0, 10.0)):
@@ -444,6 +444,45 @@ def test_recuadro_de_siempre_destino_y_flecha(exe):
     lines = h.ask({"box": True})["text"].split("\n")
     assert lines[0] == "\x1bG" and lines[1] == "\x10OLYMPIAN PLANET COORDS" and lines[2] == "\x11Estacion espacial", lines
     assert lines[3] == "\x12Eissentam", lines
+    h.close()
+
+
+@test
+def test_comm_ball_en_la_mira_y_en_el_recuadro(exe):
+    """Comm balls: la que esta dentro de +-10 grados de hacia donde mira el jugador (sobre el suelo o en 3D),
+    la mas cercana si empatan, nada si esta fuera; y el texto con la distancia en el recuadro (es/en)."""
+    h = Harness([exe, "core", os.path.join(tempfile.mkdtemp(), "datos.json")])
+    C, O = [0, 0, 0], [0, 1000, 0]  # planeta de radio 1000, jugador arriba; mira hacia +z
+    def sight(points, at=(0, 0, 1), **kw):
+        return h.ask({"sight": {"origin": O, "center": C, "at": list(at), "points": points, **kw}})
+    def deg(a, dist=500.0, h_up=0.0):  # punto a 'a' grados a la derecha (+x) del frente, sobre el suelo
+        r = math.radians(a)
+        return [dist * math.sin(r), 1000 + h_up, dist * math.cos(r)]
+    r = sight([deg(90), deg(8), deg(-30)])
+    assert r["index"] == 1 and abs(r["angle"] - 8) < 0.01 and abs(r["dist"] - 500) < 0.01, r
+    assert sight([deg(10.5), deg(170)])["index"] == -1  # fuera de los 10 grados
+    assert sight([deg(5)], flip=True)["index"] == -1  # con "flecha al reves" el frente es -at
+    assert sight([deg(185)], flip=True)["index"] == 0
+    # en el suelo la altura no cuenta (una comm ball en una loma al frente sigue al frente)
+    r = sight([deg(0, 500, 300)])
+    assert r["index"] == 0 and r["angle"] < 1e-6, r
+    # en 3D (espacio) si cuenta
+    assert sight([deg(0, 500, 300)], on_planet=False)["index"] == -1
+    # empate de angulo: la mas cercana
+    r = sight([deg(3, 4000), deg(3.1, 40)])
+    assert r["index"] == 1, r
+    assert sight([])["index"] == -1 and sight([O])["index"] == -1  # vacia, o justo encima
+    # recuadro: MENSAJE + texto; debajo "a 4.1 km" (o "4.1 km away")
+    h.ask(frame(12.0, -45.0, 0))
+    lines = h.ask({"box": {"comm_message": {"text": "Hope this one doesnt glitch too lol", "distance_m": 4122.0}}})["text"].split("\n")
+    assert "\x19MENSAJE\tHope this one doesnt glitch too lol" in lines, lines
+    assert "\x1ca 4.1 km" in lines, lines
+    lines = h.ask({"box": {"comm_message": {"text": "Ab\ncd", "distance_m": 31.4}}})["text"].split("\n")
+    assert "\x19MENSAJE\tAb cd" in lines and "\x1ca 31 m" in lines, lines
+    h.ask({"put": "lang", "query": {"code": "en"}})
+    lines = h.ask({"box": {"comm_message": {"text": "Hello", "distance_m": 90004.0}}})["text"].split("\n")
+    assert "\x19MESSAGE\tHello" in lines and "\x1c90.0 km away" in lines, lines
+    assert "MESSAGE" not in h.ask({"box": True})["text"]  # sin comm ball en la mira, nada
     h.close()
 
 
@@ -778,6 +817,10 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
 
         d = json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/debug", timeout=2).read())
         assert d["dll"]["functions_found"] == d["dll"]["functions_total"] == 9, d["dll"]
+        # comm balls: el DLL encontro el gestor por la firma y ve la que esta al frente (no la de al lado)
+        assert d["comm"]["gestor_offset"] == 0x3000 and d["comm"]["loaded"] == 2, d["comm"]
+        cm = d["comm"]["in_sight"]
+        assert cm and cm["text"] == "Hola DreamXplorer" and 480 < cm["distance_m"] < 520 and cm["angle"] < 1, d["comm"]
         assert d["dll"]["fsm_candidates"] == 2 and d["dll"]["frames_with_game"] > 0, d["dll"]
         # recuadro dentro del juego: sin dispositivo de Vulkan (Wine sin GPU) no hace nada
         assert d["overlay"]["device"] is False and d["overlay"]["drawn"] == 0 and d["overlay"]["broken"] is False, d
@@ -825,10 +868,11 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
         texts = sorted(b["text"] for b in bj["beacons"])
         assert texts == ["Hola DreamXplorer", "Segunda bola"], bj["beacons"]
         b0 = [b for b in bj["beacons"] if b["text"] == "Hola DreamXplorer"][0]
-        assert abs(b0["pos"][0] - 9359.073) < 0.01 and abs(b0["pos"][2] + 131864.42) < 0.1, b0
+        pp = bj["extra"]["player_pos"]
+        assert 400 < sum((a - b) ** 2 for a, b in zip(b0["pos"], pp)) ** 0.5 < 600, (b0, pp)
         assert bj["reached_nms_exe"] is True, json.dumps(bj["levels"], indent=1)[:3000]
-        last = bj["levels"][-1]["refs"]
-        assert any(r.get("nms_exe") and r["field_offset"] == "0x28" for r in last), last
+        # (el NMS falso guarda las comm balls tambien en un arreglo propio: el camino llega al exe por ahi)
+        assert any(r.get("nms_exe") for r in bj["levels"][-1]["refs"]), bj["levels"][-1]["refs"]
         assert bj["extra"]["have_view"] is True and len(bj["extra"]["player_pos"]) == 3, bj["extra"]
         assert os.path.exists(os.path.join(game, "Olympian", "beacons.json"))
         out, _ = p.communicate(timeout=30)
@@ -838,6 +882,7 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
         assert "Hook cGcBaseBuildingManager::Update (marcador del HUD): MH_OK" in log, log
         # el NMS falso no trae las funciones de nombres (opcionales): el mod sigue igual sin ellas
         assert "Nombres del juego: sistema NO (rva=0x0), estacion NO (rva=0x0)" in log, log
+        assert "Comm balls: OK (gestor en mGameState+0x3000, 1 coincidencias)" in log, log
         # teclado del panel: al menos los 4 de user32 (el NMS falso no carga xinput9_1_0)
         assert re.search(r"Teclado del panel: [56] de 6 enganches", log), log
         # sonda de Vulkan: engancha el cargador y ve pasar la instancia que crea el "juego"

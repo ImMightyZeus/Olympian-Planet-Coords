@@ -52,7 +52,8 @@ static unsigned char* g_data;
 alignas(16) static unsigned char g_rtti_td[0x80];
 alignas(16) static unsigned char g_rtti_col[0x20];
 alignas(16) static uint64_t g_rtti_vt[4];
-static void* volatile g_beacon_mgr;  // "puntero global" al gestor de comm balls
+static void* volatile g_beacon_mgr;
+static unsigned char* g_beacon_obj[2];  // posiciones que se mueven con el jugador  // "puntero global" al gestor de comm balls
 
 static void put3(unsigned char* p, double x, double y, double z) {
     float f[3] = {(float)x, (float)y, (float)z};
@@ -89,15 +90,18 @@ int main(int argc, char** argv) {
             memcpy(ctl + 12, &one, 4);
             float pos[4] = {9359.073f + k, -7751.4214f, -131864.42f, 1.0f};
             memcpy(ctl + 0x10, pos, 16);
+            g_beacon_obj[k] = ctl + 0x10;
             strcpy((char*)ctl + 0x10 + 0x2c, texts[k]);
             uint64_t obj = (uint64_t)(uintptr_t)(ctl + 0x10), c = (uint64_t)(uintptr_t)ctl;
             memcpy(arr + 16 * k, &obj, 8);
             memcpy(arr + 16 * k + 8, &c, 8);
         }
+        // gestor como en el juego: +0x14 cantidad (u32), +0x18 arreglo de shared_ptr
         unsigned char* mgr = (unsigned char*)HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, 0x100);
-        uint64_t ap = (uint64_t)(uintptr_t)arr, an = 2;
-        memcpy(mgr + 0x28, &ap, 8);
-        memcpy(mgr + 0x30, &an, 8);
+        uint64_t ap = (uint64_t)(uintptr_t)arr;
+        uint32_t an = 2;
+        memcpy(mgr + 0x18, &ap, 8);
+        memcpy(mgr + 0x14, &an, 4);
         g_beacon_mgr = mgr;
     }
     // "mensaje de baliza" de prueba para memsearch: objeto en el heap con un puntero al exe y texto UTF-16
@@ -169,6 +173,23 @@ int main(int argc, char** argv) {
             double la = lat * 3.14159265358979 / 180, lo = lon * 3.14159265358979 / 180;
             double R = 3000;
             put3(penv + PENV_PLAYERTM + TM_POS, 100 + cos(la) * sin(lo) * R, -50 + sin(la) * R, 20 + cos(la) * cos(lo) * R);
+            // comm balls: "Hola DreamXplorer" 500 m al frente (at=(0,0,1) sobre el suelo) y "Segunda bola" 500 m
+            // a la derecha. El gestor aparece en mGameState+0x3000 desde aqui (antes: menu, sin gestor).
+            {
+                double px = 100 + cos(la) * sin(lo) * R, py = -50 + sin(la) * R, pz = 20 + cos(la) * cos(lo) * R;
+                double ux = (px - 100) / R, uy = (py + 50) / R, uz = (pz - 20) / R;
+                double dirs[2][3] = {{0, 0, 1}, {1, 0, 0}};
+                for (int k = 0; k < 2; ++k) {
+                    double* d = dirs[k];
+                    double kk = d[0] * ux + d[1] * uy + d[2] * uz;
+                    double fx = d[0] - kk * ux, fy = d[1] - kk * uy, fz = d[2] - kk * uz;
+                    double fl = sqrt(fx * fx + fy * fy + fz * fz);
+                    float p[3] = {(float)(px + 500 * fx / fl), (float)(py + 500 * fy / fl), (float)(pz + 500 * fz / fl)};
+                    memcpy(g_beacon_obj[k], p, 12);
+                }
+                void* m = g_beacon_mgr;
+                memcpy(g_data + DATA_GAMESTATE + 0x3000, &m, 8);
+            }
         }
         FakeUpdate((void*)0x1234);  // como el juego real: rcx NO es la aplicacion
         FakeBbmUpdate(g_bbm_bad, 0.016f);

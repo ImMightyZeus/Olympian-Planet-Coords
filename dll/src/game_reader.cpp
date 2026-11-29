@@ -32,6 +32,32 @@ bool RdVec3(uintptr_t addr, geo::Vec3* v) {
 
 }  // namespace
 
+bool ReadCommBeacons(uintptr_t app, uint32_t gs_beacons, std::vector<CommBeacon>* out) {
+    using namespace nmsoff;
+    out->clear();
+    if (!gs_beacons) return false;
+    uintptr_t data = 0, mgr = 0, arr = 0;
+    uint32_t count = 0;
+    if (!Rd(app + APP_MPDATA, &data) || data < 0x10000) return false;
+    if (!Rd(data + DATA_GAMESTATE + gs_beacons, &mgr) || mgr < 0x10000) return false;
+    if (!Rd(mgr + 0x14, &count) || !Rd(mgr + 0x18, &arr)) return false;
+    if (count == 0) return true;
+    if (count > 512 || arr < 0x10000) return false;
+    for (uint32_t i = 0; i < count; ++i) {
+        uintptr_t obj = 0;
+        if (!Rd(arr + i * 16ull, &obj) || obj < 0x10000) continue;
+        float pos[3];
+        char text[64];
+        if (!Rd(obj, &pos) || !Rd(obj + 0x2c, &text)) continue;
+        if (!std::isfinite(pos[0]) || !std::isfinite(pos[1]) || !std::isfinite(pos[2])) continue;
+        size_t n = 0;
+        while (n < sizeof(text) && text[n]) ++n;
+        if (n == 0 || n == sizeof(text)) continue;  // sin texto o sin fin: no es un mensaje valido
+        out->push_back(CommBeacon{geo::Vec3{pos[0], pos[1], pos[2]}, std::string(text, n)});
+    }
+    return true;
+}
+
 uintptr_t ReadPointer(uintptr_t addr) {
     uintptr_t v = 0;
     return Rd(addr, &v) ? v : 0;

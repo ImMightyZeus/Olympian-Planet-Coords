@@ -23,7 +23,7 @@ namespace olympian {
 
 using Json = nlohmann::ordered_json;
 
-constexpr const char* kModVersion = "0.2.1-dev.3";  // NMS.exe 186923
+constexpr const char* kModVersion = "0.2.1-dev.4";  // NMS.exe 186923
 constexpr double kArrivalMeters = 50.0;
 constexpr double kOrbitFactor = 3.0;
 constexpr double kStableSeconds = 1.0;
@@ -69,6 +69,12 @@ struct GameView {
     int reality = 0, voxel_x = 0, voxel_y = 0, voxel_z = 0, system = 0;
 };
 
+// Una comm ball (cGcMsgBeacon) cargada por el juego: posicion (mismo marco que mPlayerTM) y texto.
+struct CommBeacon {
+    geo::Vec3 pos;
+    std::string text;
+};
+
 std::string Tr(const std::string& key, const std::string& lang);
 
 // Nombre de la galaxia para RealityIndex (0-255); fuera de rango "#<numero>". Igual que galaxy_name().
@@ -102,6 +108,9 @@ class Core {
     std::string Lang();
     // Ajuste "ingame_box" de datos.json (por defecto si): dibujar el recuadro dentro del juego.
     bool InGameBox();
+    bool ArrowFlip() const { return SettingBool("arrow_flip", false); }
+    // Mensajes de las comm balls en el recuadro (ajuste "comm_messages", por defecto si).
+    bool CommMessages() const { return SettingBool("comm_messages", true); }
     const std::string& DataPath() const { return data_path_; }
 
     // Marcador del frame actual (para el hook de cGcBaseBuildingManager::Update). Seguro desde

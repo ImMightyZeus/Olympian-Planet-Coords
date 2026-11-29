@@ -63,7 +63,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.1-dev.3"
+#define OLYMPIAN_VERSION "0.2.1-dev.4"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -78,6 +78,15 @@ HMODULE g_real_winmm = nullptr;
 FILE* g_log = nullptr;
 std::wstring g_log_dir;  // carpeta del registro (para memsearch.json)
 std::atomic<bool> g_memsearch_busy{false};
+// Comm balls: desplazamiento del gestor dentro de mGameState (firma al arrancar; 0 = no disponible) y
+// la ultima lista leida en el hilo del juego (se lee cada 250 ms).
+uint32_t g_gs_beacons = 0;
+std::mutex g_beacon_lock;
+std::vector<olympian::CommBeacon> g_beacons;
+ULONGLONG g_beacons_read_at = 0;
+// mov rcx,[rsi+gestor]; call Update  (en la funcion que actualiza mGameState; el disp32 esta en +18)
+constexpr const char* kBeaconMgrSig =
+    "48 8D 8E ?? ?? ?? ?? 0F 28 CE E8 ?? ?? ?? ?? 48 8B 8E ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 81 C1";
 std::mutex g_view_lock;  // ultima vista del juego (para comparar con las comm balls)
 olympian::GameView g_last_view;
 bool g_have_last_view = false;
@@ -290,6 +299,14 @@ void HookedUpdate(void* arg) {
             g_last_view = view;
             g_have_last_view = true;
         }
+        if (ok && g_gs_beacons && GetTickCount64() - g_beacons_read_at >= 250) {
+            g_beacons_read_at = GetTickCount64();
+            std::vector<olympian::CommBeacon> list;
+            if (olympian::ReadCommBeacons(g_app_valid.load(), g_gs_beacons, &list)) {
+                std::lock_guard<std::mutex> lk(g_beacon_lock);
+                g_beacons.swap(list);
+            }
+        }
         g_core->Tick(ok ? &view : nullptr, static_cast<double>(GetTickCount64()) / 1000.0);
         int vk = g_core->HotkeyVk();
         // GetAsyncKeyState verdadero: el del juego devuelve "nada" mientras el panel captura el teclado.
@@ -438,6 +455,34 @@ std::wstring Wide(const std::string& s) {
 }
 
 // Lineas del recuadro dentro del juego (titulo, coordenadas o motivo, destino). Vacio = no dibujar.
+constexpr double kCommSightDeg = 10.0;  // "mirando hacia" la comm ball
+
+// La comm ball en la mira con la ultima vista y la ultima lista leidas en el hilo del juego.
+bool CommInSight(bool on_planet, bool flip, olympian::Json* out) {
+    if (!g_gs_beacons) return false;
+    olympian::GameView v;
+    bool have = false;
+    {
+        std::lock_guard<std::mutex> lk(g_view_lock);
+        v = g_last_view;
+        have = g_have_last_view;
+    }
+    std::vector<olympian::CommBeacon> list;
+    {
+        std::lock_guard<std::mutex> lk(g_beacon_lock);
+        list = g_beacons;
+    }
+    if (!have || list.empty()) return false;
+    std::vector<geo::Vec3> pts;
+    for (const auto& b : list) pts.push_back(b.pos);
+    double ang = 0, dist = 0;
+    int i = geo::PickInSight(v.tm_pos, v.nearest_planet_pos, v.tm_at, flip, on_planet, pts.data(),
+                             static_cast<int>(pts.size()), kCommSightDeg, &ang, &dist);
+    if (i < 0) return false;
+    *out = {{"text", list[i].text}, {"distance_m", dist}, {"angle", ang}};
+    return true;
+}
+
 std::wstring BoxText() {
     olympian::Core* c = g_core_box.load();
     if (!c || !c->InGameBox()) return L"";
@@ -473,6 +518,11 @@ std::wstring BoxText() {
         have = false;
     }
     last = now;
+    // Comm ball en la mira (+-10 grados): su texto en el recuadro.
+    if (c->CommMessages()) {
+        olympian::Json cm;
+        if (CommInSight(s.contains("lat") && s["lat"].is_number(), c->ArrowFlip(), &cm)) s["comm_message"] = cm;
+    }
     return Wide(olympian::BoxLines(s, c->Lang()));
 }
 
@@ -552,6 +602,15 @@ DWORD WINAPI Worker(LPVOID) {
     CreateDirectoryW(ddir.c_str(), nullptr);
     std::string data_path = Utf8(ddir + L"\\datos.json");
     g_core = std::make_unique<olympian::Core>(data_path, SystemLang());
+    // Comm balls (opcional): desplazamiento del gestor de mensajes dentro de mGameState.
+    {
+        int c = 0;
+        uintptr_t a = FindPattern(ParsePattern(kBeaconMgrSig), &c);
+        uint32_t off = 0;
+        if (a && c == 1) std::memcpy(&off, reinterpret_cast<const void*>(a + 18), 4);
+        if (off > 0 && off < 0x10000000) g_gs_beacons = off;
+        Log("Comm balls: %s (gestor en mGameState+0x%x, %d coincidencias)", g_gs_beacons ? "OK" : "NO", off, c);
+    }
     // Nombres de sistema y estacion (opcional: si no se encuentran, se muestran sistema/galaxia de reserva).
     {
         int c1 = 0, c2 = 0;
@@ -681,6 +740,18 @@ DWORD WINAPI Worker(LPVOID) {
                     {"ver_resultado", std::string("http://localhost:5000") + olympian::kRoutePrefix + "memsearch"}}.dump(2)};
             }
             olympian::Json extra = g_debug_extra;
+            {
+                olympian::Json comm{{"gestor_offset", g_gs_beacons}};
+                {
+                    std::lock_guard<std::mutex> lk(g_beacon_lock);
+                    comm["loaded"] = g_beacons.size();
+                }
+                olympian::Json cm;
+                olympian::Json snap = olympian::Json::parse(g_core->CoordsJson(), nullptr, false);
+                bool on_planet = !snap.is_discarded() && snap.contains("lat") && snap["lat"].is_number();
+                comm["in_sight"] = CommInSight(on_planet, g_core->ArrowFlip(), &cm) ? cm : olympian::Json(nullptr);
+                extra["comm"] = comm;
+            }
             extra["dll"]["frames"] = g_frames.load();
             extra["dll"]["frames_with_game"] = g_frames_with_game.load();
             extra["dll"]["fsm_candidates"] = g_candidate_count.load();

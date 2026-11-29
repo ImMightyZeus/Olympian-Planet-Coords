@@ -53,6 +53,8 @@ const std::map<std::string, UiMsg> kUi = {
     {"in_orbit", {"\xC3\x93RBITA", "ORBIT", "ОРБИТА"}},
     {"tag_now", {"AHORA", "NOW", "СЕЙЧАС"}},
     {"tag_dest", {"DESTINO", "DEST", "ЦЕЛЬ"}},
+    {"tag_msg", {"MENSAJE", "MESSAGE", "СООБЩЕНИЕ"}},
+    {"msg_info", {"a {dist}", "{dist} away", "{dist}"}},
     {"dest_info",
      {"a {dist} \xC2\xB7 rumbo {bearing}\xC2\xB0 {cardinal}", "{dist} away \xC2\xB7 bearing {bearing}\xC2\xB0 {cardinal}",
       "{dist} \xC2\xB7 курс {bearing}\xC2\xB0 {cardinal}"}},
@@ -215,6 +217,25 @@ std::string BoxLines(const Json& s, const std::string& lang) {
         info.replace(info.find("{bearing}"), 9, std::to_string(bearing));
         info.replace(info.find("{cardinal}"), 10, card);
         out.push_back(kDestSmall + info);
+    }
+    // Comm ball en la mira: el texto del mensaje y debajo la distancia.
+    if (s.contains("comm_message") && s["comm_message"].is_object()) {
+        const Json& cm = s["comm_message"];
+        std::string t = cm.contains("text") && cm["text"].is_string() ? cm["text"].get<std::string>() : "";
+        for (char& ch : t)
+            if (ch == '\n' || ch == '\t' || (static_cast<unsigned char>(ch) < 0x20)) ch = ' ';
+        if (!t.empty()) {
+            out.push_back(kDest + tr("tag_msg") + "\t" + t);
+            double m = cm.contains("distance_m") && cm["distance_m"].is_number() ? cm["distance_m"].get<double>() : 0;
+            char buf[64];
+            if (m < 1000)
+                std::snprintf(buf, sizeof(buf), "%.0f m", m);
+            else
+                std::snprintf(buf, sizeof(buf), "%.1f km", m / 1000);
+            std::string info = tr("msg_info");
+            info.replace(info.find("{dist}"), 6, buf);
+            out.push_back(kDestSmall + info);
+        }
     }
     std::string text;
     for (size_t i = 0; i < out.size(); ++i) text += (i ? "\n" : "") + out[i];

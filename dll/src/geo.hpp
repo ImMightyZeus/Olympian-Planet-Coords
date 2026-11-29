@@ -136,6 +136,52 @@ inline void SurfaceDirection(const Vec3& origin, const Vec3& center, const Vec3&
     *pitch = std::max(-89.0, std::min(89.0, p));
 }
 
+// Comm balls: cual esta "en la mira". Angulo entre hacia donde mira el jugador (at; flip = al reves) y
+// la direccion a cada punto. on_planet: se mide sobre el plano del suelo (como el rumbo de la flecha);
+// en el espacio, en 3D. Devuelve el indice del de menor angulo dentro de max_deg (empate: el mas
+// cercano) o -1. angle_out/dist_out: los del elegido.
+inline int PickInSight(const Vec3& origin, const Vec3& center, const Vec3& at, bool flip, bool on_planet,
+                       const Vec3* points, int n, double max_deg, double* angle_out, double* dist_out) {
+    Vec3 up{0, 0, 0};
+    if (on_planet) {
+        up = Sub(origin, center);
+        double ul = std::sqrt(Dot(up, up));
+        if (ul <= 0) return -1;
+        up = Vec3{up.x / ul, up.y / ul, up.z / ul};
+    }
+    auto flat = [&](const Vec3& v) {
+        if (!on_planet) return v;
+        double k = Dot(v, up);
+        return Vec3{v.x - k * up.x, v.y - k * up.y, v.z - k * up.z};
+    };
+    double s = flip ? -1.0 : 1.0;
+    Vec3 f = flat(Vec3{at.x * s, at.y * s, at.z * s});
+    double fl = std::sqrt(Dot(f, f));
+    if (fl < 1e-9) return -1;
+    int best = -1;
+    double best_ang = 1e9, best_dist = 1e300;
+    for (int i = 0; i < n; ++i) {
+        Vec3 d = Sub(points[i], origin);
+        double dist = std::sqrt(Dot(d, d));
+        Vec3 h = flat(d);
+        double hl = std::sqrt(Dot(h, h));
+        if (dist < 1e-6 || hl < 1e-9) continue;
+        double c = Dot(h, f) / (hl * fl);
+        double ang = Deg(std::acos(std::max(-1.0, std::min(1.0, c))));
+        if (ang > max_deg) continue;
+        if (ang < best_ang - 0.25 || (std::fabs(ang - best_ang) <= 0.25 && dist < best_dist)) {
+            best = i;
+            best_ang = ang;
+            best_dist = dist;
+        }
+    }
+    if (best >= 0) {
+        if (angle_out) *angle_out = best_ang;
+        if (dist_out) *dist_out = best_dist;
+    }
+    return best;
+}
+
 // Redondeo como round() de Python: redondea el valor binario exacto (2.675 -> 2.67), igual que
 // printf con redondeo correcto. digits entre 0 y 6.
 inline double RoundTo(double v, int digits) {
