@@ -53,6 +53,8 @@ alignas(16) static unsigned char g_rtti_td[0x80];
 alignas(16) static unsigned char g_rtti_col[0x20];
 alignas(16) static uint64_t g_rtti_vt[4];
 static void* volatile g_beacon_mgr;
+extern "C" void FakeCamGetter();
+static void* g_cam_vtable[16];  // cGcCameraManager falso: posicion 0x48 = FakeCamGetter
 static unsigned char* g_beacon_obj[2];  // posiciones que se mueven con el jugador  // "puntero global" al gestor de comm balls
 
 static void put3(unsigned char* p, double x, double y, double z) {
@@ -189,6 +191,17 @@ int main(int argc, char** argv) {
                 }
                 void* m = g_beacon_mgr;
                 memcpy(g_data + DATA_GAMESTATE + 0x3000, &m, 8);
+                // camara: mira a la DERECHA (hacia "Segunda bola") aunque el cuerpo mire al frente
+                unsigned char* cam = g_data + 0x20000;
+                g_cam_vtable[9] = (void*)&FakeCamGetter;
+                void* vt = (void*)g_cam_vtable;
+                memcpy(cam, &vt, 8);
+                cam[0x330] = 0;
+                double kk = ux;  // derecha (1,0,0) sobre el suelo
+                double rx = 1 - kk * ux, ry = -kk * uy, rz = -kk * uz, rl = sqrt(rx * rx + ry * ry + rz * rz);
+                float at[3] = {(float)(rx / rl), (float)(ry / rl), (float)(rz / rl)}, cp[3] = {(float)px, (float)py, (float)pz};
+                memcpy(cam + 0x130 + 0x20, at, 12);
+                memcpy(cam + 0x130 + 0x30, cp, 12);
             }
         }
         FakeUpdate((void*)0x1234);  // como el juego real: rcx NO es la aplicacion

@@ -23,7 +23,7 @@ namespace olympian {
 
 using Json = nlohmann::ordered_json;
 
-constexpr const char* kModVersion = "0.2.1-dev.4";  // NMS.exe 186923
+constexpr const char* kModVersion = "0.2.1-dev.5";  // NMS.exe 186923
 constexpr double kArrivalMeters = 50.0;
 constexpr double kOrbitFactor = 3.0;
 constexpr double kStableSeconds = 1.0;
@@ -67,6 +67,14 @@ struct GameView {
     geo::Vec3 graphics_local, graphics_offset;  // cGcPlayer.mGraphicsMatrix.pos (local / offset)
     bool have_address = false;
     int reality = 0, voxel_x = 0, voxel_y = 0, voxel_z = 0, system = 0;
+    bool have_camera = false;      // cGcCameraManager: matriz de la camara activa
+    geo::Vec3 cam_at, cam_pos;
+};
+
+// Donde esta la camara (se saca al arrancar de NMS.exe; ver ResolveCameraLayout en game_reader).
+struct CameraLayout {
+    uint32_t mgr = 0;                    // cGcCameraManager dentro de mpData (0 = no disponible)
+    uint32_t flag = 0, alt = 0, main = 0;  // GetCameraMatrix: flag ? mgr+alt : mgr+main
 };
 
 // Una comm ball (cGcMsgBeacon) cargada por el juego: posicion (mismo marco que mPlayerTM) y texto.
@@ -111,6 +119,8 @@ class Core {
     bool ArrowFlip() const { return SettingBool("arrow_flip", false); }
     // Mensajes de las comm balls en el recuadro (ajuste "comm_messages", por defecto si).
     bool CommMessages() const { return SettingBool("comm_messages", true); }
+    // Si la camara del juego resulta apuntar al reves (ajuste "camera_flip", por defecto no).
+    bool CameraFlip() const { return SettingBool("camera_flip", false); }
     const std::string& DataPath() const { return data_path_; }
 
     // Marcador del frame actual (para el hook de cGcBaseBuildingManager::Update). Seguro desde

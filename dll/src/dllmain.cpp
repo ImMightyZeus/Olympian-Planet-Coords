@@ -63,7 +63,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.1-dev.4"
+#define OLYMPIAN_VERSION "0.2.1-dev.5"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -87,6 +87,12 @@ ULONGLONG g_beacons_read_at = 0;
 // mov rcx,[rsi+gestor]; call Update  (en la funcion que actualiza mGameState; el disp32 esta en +18)
 constexpr const char* kBeaconMgrSig =
     "48 8D 8E ?? ?? ?? ?? 0F 28 CE E8 ?? ?? ?? ?? 48 8B 8E ?? ?? ?? ?? E8 ?? ?? ?? ?? 48 8B 0D ?? ?? ?? ?? 48 81 C1";
+// Camara (cGcCameraManager): desplazamiento en mpData por firma; el resto se saca del juego ya cargado.
+constexpr const char* kCameraMgrSig =
+    "48 8B 0D ?? ?? ?? ?? 48 81 C1 ?? ?? ?? ?? 48 8B 01 FF 50 48 4C 8D 86 ?? ?? ?? ?? 0F 29 74 24 ?? 48 8D 4C 24 ?? 48 8D 50 20 E8";
+olympian::CameraLayout g_cam;
+bool g_cam_resolved = false, g_cam_failed = false;
+ULONGLONG g_cam_log_at = 0;
 std::mutex g_view_lock;  // ultima vista del juego (para comparar con las comm balls)
 olympian::GameView g_last_view;
 bool g_have_last_view = false;
@@ -293,6 +299,27 @@ void HookedUpdate(void* arg) {
                 }
             }
         }
+        if (ok && g_cam.mgr && !g_cam_resolved && !g_cam_failed) {
+            MODULEINFO mi{};
+            GetModuleInformation(GetCurrentProcess(), GetModuleHandleW(nullptr), &mi, sizeof(mi));
+            if (olympian::ResolveCameraLayout(g_app_valid.load(), reinterpret_cast<uintptr_t>(mi.lpBaseOfDll), mi.SizeOfImage, &g_cam)) {
+                g_cam_resolved = true;
+                Log("Camara: OK (mpData+0x%x, matriz +0x%x / +0x%x segun +0x%x)", g_cam.mgr, g_cam.main, g_cam.alt, g_cam.flag);
+            } else if (g_frames_with_game > 600) {  // ~10 s con el juego y sin la forma esperada: se usa el cuerpo
+                g_cam_failed = true;
+                Log("Camara: NO (la funcion del juego no tiene la forma esperada); se usa hacia donde mira el cuerpo");
+            }
+        }
+        if (ok && g_cam_resolved) {
+            view.have_camera = olympian::ReadCamera(g_app_valid.load(), g_cam, &view.cam_at, &view.cam_pos);
+            if (view.have_camera && GetTickCount64() - g_cam_log_at > 30000) {  // para revisar en el registro
+                g_cam_log_at = GetTickCount64();
+                geo::Vec3 d = geo::Sub(view.cam_pos, view.tm_pos);
+                Log("[camara] at=(%.3f,%.3f,%.3f) cuerpo=(%.3f,%.3f,%.3f) producto=%.3f  camara-jugador=%.1f m",
+                    view.cam_at.x, view.cam_at.y, view.cam_at.z, view.tm_at.x, view.tm_at.y, view.tm_at.z,
+                    geo::Dot(view.cam_at, view.tm_at), geo::Length(d));
+            }
+        }
         if (ok) {
             ++g_frames_with_game;
             std::lock_guard<std::mutex> lk(g_view_lock);
@@ -476,10 +503,13 @@ bool CommInSight(bool on_planet, bool flip, olympian::Json* out) {
     std::vector<geo::Vec3> pts;
     for (const auto& b : list) pts.push_back(b.pos);
     double ang = 0, dist = 0;
-    int i = geo::PickInSight(v.tm_pos, v.nearest_planet_pos, v.tm_at, flip, on_planet, pts.data(),
+    // Hacia donde miras: la camara (a pie el cuerpo no gira con la vista); sin camara, el cuerpo.
+    const geo::Vec3 look = v.have_camera ? v.cam_at : v.tm_at;
+    if (v.have_camera) flip = g_core && g_core->CameraFlip();
+    int i = geo::PickInSight(v.tm_pos, v.nearest_planet_pos, look, flip, on_planet, pts.data(),
                              static_cast<int>(pts.size()), kCommSightDeg, &ang, &dist);
     if (i < 0) return false;
-    *out = {{"text", list[i].text}, {"distance_m", dist}, {"angle", ang}};
+    *out = {{"text", list[i].text}, {"distance_m", dist}, {"angle", ang}, {"camera", v.have_camera}};
     return true;
 }
 
@@ -610,6 +640,14 @@ DWORD WINAPI Worker(LPVOID) {
         if (a && c == 1) std::memcpy(&off, reinterpret_cast<const void*>(a + 18), 4);
         if (off > 0 && off < 0x10000000) g_gs_beacons = off;
         Log("Comm balls: %s (gestor en mGameState+0x%x, %d coincidencias)", g_gs_beacons ? "OK" : "NO", off, c);
+    }
+    {
+        int c = 0;
+        uintptr_t a = FindPattern(ParsePattern(kCameraMgrSig), &c);
+        uint32_t off = 0;
+        if (a && c == 1) std::memcpy(&off, reinterpret_cast<const void*>(a + 10), 4);
+        if (off > 0 && off < 0x10000000) g_cam.mgr = off;
+        Log("Camara: firma %s (cGcCameraManager en mpData+0x%x, %d coincidencias)", g_cam.mgr ? "OK" : "NO", off, c);
     }
     // Nombres de sistema y estacion (opcional: si no se encuentran, se muestran sistema/galaxia de reserva).
     {
@@ -749,6 +787,7 @@ DWORD WINAPI Worker(LPVOID) {
                 olympian::Json cm;
                 olympian::Json snap = olympian::Json::parse(g_core->CoordsJson(), nullptr, false);
                 bool on_planet = !snap.is_discarded() && snap.contains("lat") && snap["lat"].is_number();
+                comm["camera"] = g_cam_resolved;
                 comm["in_sight"] = CommInSight(on_planet, g_core->ArrowFlip(), &cm) ? cm : olympian::Json(nullptr);
                 extra["comm"] = comm;
             }

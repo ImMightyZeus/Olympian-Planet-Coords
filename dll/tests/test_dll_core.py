@@ -141,7 +141,7 @@ def test_coords_igual_que_python(exe):
     h = Harness([exe, "core", path])
     s = h.ask({"none": True, "t": 0})
     assert s["on_planet"] is False and s["reason"] == "esperando al juego" and s["lat"] is None, s
-    assert s["version"] == "0.2.1-dev.4" and s["lang"] == "es" and s["hotkey"] == "f9", s
+    assert s["version"] == "0.2.1-dev.5" and s["lang"] == "es" and s["hotkey"] == "f9", s
     assert s["hotkey_saved"] == "f9" and s["input_request_id"] == 0, s
     assert s["history"] == [] and s["last_result"] == {"ok": None, "message": "", "seq": 0}
     for lat, lon in ((12.3456, -45.6789), (-80.1, 179.9), (0.0, 0.0), (45.0, -179.99), (89.0, 10.0)):
@@ -817,10 +817,13 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
 
         d = json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/debug", timeout=2).read())
         assert d["dll"]["functions_found"] == d["dll"]["functions_total"] == 9, d["dll"]
-        # comm balls: el DLL encontro el gestor por la firma y ve la que esta al frente (no la de al lado)
+        # comm balls: el DLL encontro el gestor por la firma y ve la que esta en la mira
         assert d["comm"]["gestor_offset"] == 0x3000 and d["comm"]["loaded"] == 2, d["comm"]
         cm = d["comm"]["in_sight"]
-        assert cm and cm["text"] == "Hola DreamXplorer" and 480 < cm["distance_m"] < 520 and cm["angle"] < 1, d["comm"]
+        # ...pero manda la CAMARA (mira a la derecha), no el cuerpo (mira al frente): ve "Segunda bola"
+        assert d["comm"]["camera"] is True, d["comm"]
+        assert cm and cm["text"] == "Segunda bola" and cm["camera"] is True and 480 < cm["distance_m"] < 520 \
+            and cm["angle"] < 1, d["comm"]
         assert d["dll"]["fsm_candidates"] == 2 and d["dll"]["frames_with_game"] > 0, d["dll"]
         # recuadro dentro del juego: sin dispositivo de Vulkan (Wine sin GPU) no hace nada
         assert d["overlay"]["device"] is False and d["overlay"]["drawn"] == 0 and d["overlay"]["broken"] is False, d
@@ -883,6 +886,8 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
         # el NMS falso no trae las funciones de nombres (opcionales): el mod sigue igual sin ellas
         assert "Nombres del juego: sistema NO (rva=0x0), estacion NO (rva=0x0)" in log, log
         assert "Comm balls: OK (gestor en mGameState+0x3000, 1 coincidencias)" in log, log
+        assert "Camara: firma OK (cGcCameraManager en mpData+0x20000, 1 coincidencias)" in log, log
+        assert "Camara: OK (mpData+0x20000, matriz +0x130 / +0x230 segun +0x330)" in log, log
         # teclado del panel: al menos los 4 de user32 (el NMS falso no carga xinput9_1_0)
         assert re.search(r"Teclado del panel: [56] de 6 enganches", log), log
         # sonda de Vulkan: engancha el cargador y ve pasar la instancia que crea el "juego"

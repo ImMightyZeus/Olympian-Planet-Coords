@@ -29,6 +29,13 @@ bool PlausibleView(const GameView& v);
 // arrancar (0 = no disponible). Devuelve false si no se pudo leer (pantalla de carga, menu).
 bool ReadCommBeacons(uintptr_t application, uint32_t gs_beacons, std::vector<CommBeacon>* out);
 
+// Camara: lee el vtable del cGcCameraManager (en mpData + layout->mgr) y, de la funcion de la
+// posicion 0x48 (GetCameraMatrix: cmp byte [rcx+flag],0; lea rdx,[rcx+alt]; lea rax,[rcx+main]; cmovne),
+// saca los tres desplazamientos sin llamarla. false si la funcion no tiene esa forma.
+bool ResolveCameraLayout(uintptr_t application, uintptr_t module_base, uintptr_t module_size, CameraLayout* layout);
+// Direccion (fila "at") y posicion de la matriz de la camara activa.
+bool ReadCamera(uintptr_t application, const CameraLayout& layout, geo::Vec3* at, geo::Vec3* pos);
+
 // Lee un puntero (8 bytes) de forma segura; 0 si no se puede.
 uintptr_t ReadPointer(uintptr_t addr);
 // true si se pueden leer n bytes en addr (sin tocar nada).

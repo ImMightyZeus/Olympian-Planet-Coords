@@ -6,6 +6,7 @@
 #include <windows.h>
 
 #include <cmath>
+#include <cstring>
 
 #include "nms_offsets.h"
 
@@ -56,6 +57,45 @@ bool ReadCommBeacons(uintptr_t app, uint32_t gs_beacons, std::vector<CommBeacon>
         out->push_back(CommBeacon{geo::Vec3{pos[0], pos[1], pos[2]}, std::string(text, n)});
     }
     return true;
+}
+
+bool ResolveCameraLayout(uintptr_t app, uintptr_t mod, uintptr_t mod_size, CameraLayout* l) {
+    using namespace nmsoff;
+    if (!l->mgr) return false;
+    uintptr_t data = 0, vt = 0, fn = 0;
+    if (!Rd(app + APP_MPDATA, &data) || data < 0x10000) return false;
+    if (!Rd(data + l->mgr, &vt) || vt < mod || vt >= mod + mod_size) return false;
+    if (!Rd(vt + 0x48, &fn) || fn < mod || fn >= mod + mod_size) return false;
+    unsigned char b[26];
+    if (!Rd(fn, &b)) return false;
+    // 80 B9 <flag> 00 | 48 8D 91 <alt> | 48 8D 81 <main> | 48 0F 45 C2 | C3
+    static const unsigned char k0[] = {0x80, 0xB9}, k1[] = {0x00, 0x48, 0x8D, 0x91}, k2[] = {0x48, 0x8D, 0x81},
+                               k3[] = {0x48, 0x0F, 0x45, 0xC2, 0xC3};
+    if (memcmp(b, k0, 2) || memcmp(b + 6, k1, 4) || memcmp(b + 14, k2, 3) || memcmp(b + 21, k3, 5)) return false;
+    uint32_t flag, alt, main;
+    memcpy(&flag, b + 2, 4);
+    memcpy(&alt, b + 10, 4);
+    memcpy(&main, b + 17, 4);
+    if (flag > 0x100000 || alt > 0x100000 || main > 0x100000) return false;
+    l->flag = flag;
+    l->alt = alt;
+    l->main = main;
+    return true;
+}
+
+bool ReadCamera(uintptr_t app, const CameraLayout& l, geo::Vec3* at, geo::Vec3* pos) {
+    using namespace nmsoff;
+    if (!l.mgr || !l.main) return false;
+    uintptr_t data = 0;
+    if (!Rd(app + APP_MPDATA, &data) || data < 0x10000) return false;
+    uintptr_t cam = data + l.mgr;
+    unsigned char flag = 0;
+    if (!Rd(cam + l.flag, &flag)) return false;
+    uintptr_t m = cam + (flag ? l.alt : l.main);
+    if (!RdVec3(m + 0x20, at) || !RdVec3(m + 0x30, pos)) return false;
+    double len = std::sqrt(at->x * at->x + at->y * at->y + at->z * at->z);
+    return std::isfinite(len) && std::fabs(len - 1.0) < 0.05 && std::isfinite(pos->x) && std::isfinite(pos->y) &&
+           std::isfinite(pos->z);
 }
 
 uintptr_t ReadPointer(uintptr_t addr) {
