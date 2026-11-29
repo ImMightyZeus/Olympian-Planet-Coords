@@ -199,7 +199,8 @@ int main(int argc, char** argv) {
                 cam[0x330] = 0;
                 double kk = ux;  // derecha (1,0,0) sobre el suelo
                 double rx = 1 - kk * ux, ry = -kk * uy, rz = -kk * uz, rl = sqrt(rx * rx + ry * ry + rz * rz);
-                float at[3] = {(float)(rx / rl), (float)(ry / rl), (float)(rz / rl)}, cp[3] = {(float)px, (float)py, (float)pz};
+                // como en el juego: la fila "at" de la camara apunta hacia ATRAS de la vista
+                float at[3] = {(float)(-rx / rl), (float)(-ry / rl), (float)(-rz / rl)}, cp[3] = {(float)px, (float)py, (float)pz};
                 memcpy(cam + 0x130 + 0x20, at, 12);
                 memcpy(cam + 0x130 + 0x30, cp, 12);
             }

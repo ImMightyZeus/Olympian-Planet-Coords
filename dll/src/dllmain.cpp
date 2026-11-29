@@ -63,7 +63,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.1-dev.5"
+#define OLYMPIAN_VERSION "0.2.1-dev.6"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -504,8 +504,11 @@ bool CommInSight(bool on_planet, bool flip, olympian::Json* out) {
     for (const auto& b : list) pts.push_back(b.pos);
     double ang = 0, dist = 0;
     // Hacia donde miras: la camara (a pie el cuerpo no gira con la vista); sin camara, el cuerpo.
+    // En la matriz de la camara del juego la fila "at" apunta HACIA ATRAS (comprobado en el juego: en la nave
+    // camara y cuerpo dan producto -0.996 y sin invertir salia la comm ball de atras): se invierte.
+    // "camera_flip" deja corregirlo si algun dia cambia.
     const geo::Vec3 look = v.have_camera ? v.cam_at : v.tm_at;
-    if (v.have_camera) flip = g_core && g_core->CameraFlip();
+    if (v.have_camera) flip = !(g_core && g_core->CameraFlip());
     int i = geo::PickInSight(v.tm_pos, v.nearest_planet_pos, look, flip, on_planet, pts.data(),
                              static_cast<int>(pts.size()), kCommSightDeg, &ang, &dist);
     if (i < 0) return false;
