@@ -9,23 +9,28 @@ Escribe una latitud y una longitud, y obtienes un marcador en el HUD y una flech
 
 ## Míralo en acción
 
+<p align="center"><a href="docs/media/olympian-planet-coords-v0.3.0-demo.mp4"><img src="docs/media/olympian-planet-coords-v0.3.0-demo.jpg" width="854" alt="v0.3.0-beta en el juego real: el mensaje de una estación de comunicaciones leído a 178 km, un destino escrito en el panel F9, la flecha 3D y la llegada"></a></p>
+
+<p align="center"><sub>v0.3.0-beta en el juego real (sin audio, 84 s). Haz clic en la imagen para ver el <a href="docs/media/olympian-planet-coords-v0.3.0-demo.mp4">video</a>.</sub></p>
+
 <p align="center"><img src="docs/guide/olympian-planet-coords-guide-es.gif" width="854" alt="Guía animada: coordenadas en vivo, F9, escribir un destino, marcador en el HUD, flecha 3D, llegada y el menú del clic derecho"></p>
 
-<p align="center"><sub>Recuadro y lógica del mod reales; el paisaje y el marcador del HUD son ilustraciones.</sub></p>
+<p align="center"><sub>Guía animada de la v0.1.0: recuadro y lógica del mod reales; el paisaje y el marcador del HUD son ilustraciones.</sub></p>
 
-## Qué hace (v0.2.0-beta)
+## Qué hace (v0.3.0-beta)
 
 - **Coordenadas en vivo** en un recuadro dibujado dentro del juego, arriba a la izquierda: a pie, en nave, en vehículo y en órbita.
 - **Destinos:** pulsa **F9** en el juego para abrir el panel, escribe `lat, lon [nombre]`, pulsa **Enter** y aparece un marcador en el HUD del juego. Mientras el panel está abierto, el juego no recibe teclado, ratón ni mando.
 - **Coordenadas del destino, distancia y rumbo**, y una **flecha 3D** con bordes suaves que apunta hacia él.
 - **Llegada:** a 50 m o menos el destino se quita solo y la flecha se convierte en una esfera.
 - **Un destino por planeta**, recordado aunque te vayas; hasta 10 **destinos guardados por planeta** (↑ ↓ para elegir, Enter para ir, Supr para quitar).
+- **Mensajes de las estaciones de comunicaciones desde lejos:** mira hacia una estación de comunicaciones (los globos con "…" que dejan otros jugadores) y el recuadro muestra su mensaje y a qué distancia está. Sin volar hasta ella ni pulsar nada.
 - **Fuera de los planetas:** el nombre de la estación, o el sistema, con la galaxia debajo.
 - Tamaño **Normal / Grande**, tecla configurable e interfaz en **español, inglés o ruso**.
 
 ## Estado
 
-**v0.2.0-beta**: un `winmm.dll` que se copia en la carpeta `Binaries` del juego. Todo se ve y se maneja dentro del juego; el programa del recuadro (`OlympianPlanetCoords-Overlay.exe`) sigue incluido, pero es opcional. No necesita Python ni NMS.py. Funciona con No Man's Sky build **186923**; con cualquier otra, el DLL se desactiva solo y el juego funciona normal. Se descarga en la página de [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
+**v0.3.0-beta**: un `winmm.dll` que se copia en la carpeta `Binaries` del juego. Todo se ve y se maneja dentro del juego; el programa del recuadro (`OlympianPlanetCoords-Overlay.exe`) sigue incluido, pero es opcional. No necesita Python ni NMS.py. Funciona con No Man's Sky build **186923**; con cualquier otra, el DLL se desactiva solo y el juego funciona normal. Se descarga en la página de [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
 
 Instalación y uso: [INSTRUCCIONES.md](INSTRUCCIONES.md).
 
@@ -41,7 +46,7 @@ Todo mod o editor cambia el juego, y Olympian Planet Coords no es la excepción.
 4. **Pondrá tu seguridad primero:** respaldos antes de cualquier cambio a tu partida, lo mínimo invasivo posible y avisos claros cuando algo tenga riesgo.
 5. **Será transparente:** código abierto, sin relación con Hello Games, y explicará qué hace y qué no hace cada función.
 
-En este mod: solo lee la posición del jugador y los nombres del sistema y de la estación, pone un marcador del HUD como los que el juego ya usa y dibuja su recuadro sobre la imagen del juego. No modifica la partida guardada, el inventario ni nada que se guarde en el save.
+En este mod: solo lee la posición del jugador, hacia dónde mira la cámara, los nombres del sistema y de la estación y los mensajes de las estaciones de comunicaciones que el juego ya cargó; pone un marcador del HUD como los que el juego ya usa y dibuja su recuadro sobre la imagen del juego. No modifica la partida guardada, el inventario ni nada que se guarde en el save.
 
 ## Aviso
 
@@ -97,4 +102,4 @@ pip install nmspy==185034.0 pillow fastapi uvicorn httpx
 cd tests && python test_mod.py && python test_overlay.py
 ```
 
-DLL: `cd dll && sh build.sh` (requiere `x86_64-w64-mingw32-g++`). Pruebas del núcleo del DLL contra la versión Python (y, con Wine, el DLL completo con un juego falso): `python dll/tests/test_dll_core.py`.
+DLL: `cd dll && sh build.sh` (requiere `x86_64-w64-mingw32-g++`). `RESEARCH=1 sh build.sh` agrega `/memsearch`, una búsqueda de solo lectura en la memoria que sirvió para encontrar los mensajes de las estaciones de comunicaciones; es solo para desarrollo y nunca va en las versiones publicadas. Pruebas del núcleo del DLL contra la versión Python (y, con Wine, el DLL completo con un juego falso): `python dll/tests/test_dll_core.py`.

@@ -1,4 +1,4 @@
-# Olympian Planet Coords — v0.2.0-beta
+# Olympian Planet Coords — v0.3.0-beta
 
 ```
 Olympian Planet Coords — Copyright © 2026 MightyZeus · Licencia GPL-3.0
@@ -26,8 +26,14 @@ Mod para No Man's Sky (PC, Steam, Windows):
 6. **Destinos guardados de cada planeta** (hasta 10): en el panel, ↑ ↓ para elegir, **Enter** para ir, **Supr** para quitar.
 7. **Fuera de los planetas:** en una estación, su nombre y debajo sistema y galaxia; volando en el espacio, el sistema y debajo la galaxia.
 8. **Tamaño** Normal / Grande, **tecla** configurable e **idioma** español / inglés / ruso (en el panel: **Tab** → Ajustes).
+9. **Mensajes de las estaciones de comunicaciones desde lejos:** mira hacia una estación de comunicaciones y el recuadro muestra su mensaje (**MENSAJE**) y su distancia.
 
-## Novedades de la v0.2.0-beta
+## Novedades de la v0.3.0-beta
+
+- **Mensajes de las estaciones de comunicaciones desde lejos:** cuando miras hacia una (unos 10° a cada lado), el recuadro muestra su mensaje y a qué distancia está. Funciona con todas las estaciones de comunicaciones que el juego tiene cargadas a tu alrededor, aunque estén muy lejos (en las pruebas, a más de 170 km), sin volar hasta ellas, sin Enter y sin marcar nada.
+- **Sigue la cámara,** no a tu personaje: a pie, basta con mirar hacia ella.
+
+## Lo que trajo la v0.2.0-beta
 
 - **Todo dentro del juego:** recuadro y panel dibujados dentro del juego (letras DSEG7 y Share Tech Mono, como el `.exe`). Ya no hace falta el modo sin bordes ni el `.exe`.
 - **Panel con el teclado** (F9): destino, lista de destinos de este planeta, ajustes.
@@ -69,6 +75,7 @@ SHA256SUMS.txt                     ← huellas para comprobar los archivos
 - Mientras el panel está abierto, el juego no recibe teclado, ratón ni mando: tu personaje y tu nave no se mueven al escribir. Si cambias de ventana (Alt+Tab), el panel se cierra.
 - **En laptops:** si al pulsar F9 se abre otra cosa (el navegador, el brillo, el volumen…), es la función especial de esa tecla en tu teclado. Usa **Fn + F9**, activa el bloqueo de Fn de tu laptop o elige otra tecla en Ajustes.
 - El rumbo es respecto al norte del planeta. La flecha es respecto a hacia donde miras (tu personaje a pie o el frente de tu nave): de frente, el destino está delante.
+- **Mensajes de las estaciones de comunicaciones:** mira hacia una estación de comunicaciones (el globo con "…") y el recuadro agrega dos líneas: **MENSAJE** con su texto y, debajo, su distancia. Si hay varias en esa dirección, muestra la más cercana al centro de tu vista. También muestra las tuyas, aunque el juego esconda su ícono de lejos. Para apagarlo: en `datos.json` (ver abajo), dentro de `"settings"`, pon `"comm_messages": false`.
 - Si alguna vez quieres apagar el recuadro dentro del juego (y volver al `.exe`): en `%LOCALAPPDATA%\OlympianPlanetCoords\datos.json`, dentro de `"settings"`, pon `"ingame_box": false`.
 
 ## Versión del juego
@@ -97,7 +104,7 @@ Todo mod o editor cambia el juego, y Olympian Planet Coords no es la excepción.
 4. **Pondrá tu seguridad primero:** respaldos antes de cualquier cambio a tu partida, lo mínimo invasivo posible y avisos claros cuando algo tenga riesgo.
 5. **Será transparente:** código abierto, sin relación con Hello Games, y explicará qué hace y qué no hace cada función.
 
-En este mod: solo lee la posición del jugador y los nombres del sistema y de la estación, pone un marcador del HUD como los que el juego ya usa (el juego lo dibuja y se vuelve a pedir en cada frame) y dibuja su recuadro sobre la imagen del juego. No modifica la partida guardada, el inventario ni nada que se guarde en el save. No toca archivos del juego: solo agrega `winmm.dll`, que se borra para desinstalar.
+En este mod: solo lee la posición del jugador, hacia dónde mira la cámara, los nombres del sistema y de la estación y los mensajes de las estaciones de comunicaciones que el juego ya cargó; pone un marcador del HUD como los que el juego ya usa (el juego lo dibuja y se vuelve a pedir en cada frame) y dibuja su recuadro sobre la imagen del juego. No modifica la partida guardada, el inventario ni nada que se guarde en el save. No toca archivos del juego: solo agrega `winmm.dll`, que se borra para desinstalar.
 
 ## Divulgación sobre el uso de IA
 

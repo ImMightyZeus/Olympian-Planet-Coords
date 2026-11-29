@@ -1,4 +1,4 @@
-# Olympian Planet Coords — v0.2.0-beta
+# Olympian Planet Coords — v0.3.0-beta
 
 ```
 Olympian Planet Coords — Copyright © 2026 MightyZeus · GPL-3.0 License
@@ -26,8 +26,14 @@ Mod for No Man's Sky (PC, Steam, Windows):
 6. **Saved destinations for each planet** (up to 10): in the panel, ↑ ↓ to pick, **Enter** to go, **Del** to remove.
 7. **Away from planets:** in a station, its name and below it the system and galaxy; flying in space, the system and below it the galaxy.
 8. **Normal / Large** size, configurable **hotkey** and **language** English / Spanish / Russian (in the panel: **Tab** → Settings).
+9. **Communication station messages from afar:** look toward a communication station and the box shows its message (**MESSAGE**) and its distance.
 
-## What's new in v0.2.0-beta
+## What's new in v0.3.0-beta
+
+- **Communication station messages from afar:** when you look toward one (about 10° to each side), the box shows its message and how far it is. It works with every communication station the game has loaded around you, even very far away (in testing, more than 170 km), without flying there, pressing Enter or marking anything.
+- **It follows the camera,** not your character: on foot, just look toward it.
+
+## What came in v0.2.0-beta
 
 - **Everything inside the game:** box and panel drawn inside the game (DSEG7 and Share Tech Mono fonts, like the `.exe`). No more borderless mode or `.exe` needed.
 - **Keyboard panel** (F9): destination, this planet's destination list, settings.
@@ -69,6 +75,7 @@ SHA256SUMS.txt                     ← hashes to check the files
 - While the panel is open, the game gets no keyboard, mouse or gamepad input: your character and ship don't move while you type. If you switch windows (Alt+Tab), the panel closes.
 - **On laptops:** if pressing F9 opens something else (the browser, brightness, volume…), that is the key's special function on your keyboard. Use **Fn + F9**, turn on your laptop's Fn lock, or pick another key in Settings.
 - The bearing is relative to the planet's north. The arrow is relative to where you're facing (your character on foot or your ship's front): straight up means the destination is ahead.
+- **Communication station messages:** look toward a communication station (the "…" bubble) and the box adds two lines: **MESSAGE** with its text and, below, its distance. If several are in that direction, it shows the one closest to the center of your view. It also shows your own, even though the game hides their icon from afar. To turn this off: in `datos.json` (see below), inside `"settings"`, set `"comm_messages": false`.
 - If you ever want to turn off the in-game box (and go back to the `.exe`): in `%LOCALAPPDATA%\OlympianPlanetCoords\datos.json`, inside `"settings"`, set `"ingame_box": false`.
 
 ## Game version
@@ -97,7 +104,7 @@ Every mod or editor changes the game, and Olympian Planet Coords is no exception
 4. **It will put your safety first:** backups before any change to your save, as little intrusion as possible, and clear warnings when something carries risk.
 5. **It will be transparent:** open source, not affiliated with Hello Games, and it will explain what each feature does and doesn't do.
 
-In this mod: it only reads the player's position and the system and station names, places a HUD marker like the ones the game already uses (the game draws it, and it is requested again every frame) and draws its box over the game's image. It does not modify your save, your inventory or anything stored in the save file. It doesn't touch any game files: it only adds `winmm.dll`, which you delete to uninstall.
+In this mod: it only reads the player's position, where the camera is looking, the system and station names and the communication station messages the game has already loaded; it places a HUD marker like the ones the game already uses (the game draws it, and it is requested again every frame) and draws its box over the game's image. It does not modify your save, your inventory or anything stored in the save file. It doesn't touch any game files: it only adds `winmm.dll`, which you delete to uninstall.
 
 ## AI Disclosure
 

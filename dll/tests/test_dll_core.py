@@ -141,7 +141,7 @@ def test_coords_igual_que_python(exe):
     h = Harness([exe, "core", path])
     s = h.ask({"none": True, "t": 0})
     assert s["on_planet"] is False and s["reason"] == "esperando al juego" and s["lat"] is None, s
-    assert s["version"] == "0.2.1-dev.6" and s["lang"] == "es" and s["hotkey"] == "f9", s
+    assert s["version"] == "0.3.0-beta" and s["lang"] == "es" and s["hotkey"] == "f9", s
     assert s["hotkey_saved"] == "f9" and s["input_request_id"] == 0, s
     assert s["history"] == [] and s["last_result"] == {"ok": None, "message": "", "seq": 0}
     for lat, lon in ((12.3456, -45.6789), (-80.1, 179.9), (0.0, 0.0), (45.0, -179.99), (89.0, 10.0)):
@@ -834,50 +834,59 @@ def test_dll_completo_bajo_wine_con_nms_falso(exe):
         d = json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/debug", timeout=2).read())
         assert d["active_marker"] is True and d["marker_frames_drawn"] > 0, d
         assert d["marker_frames_skipped"] > 0 and d["dll"]["bbm_frames"] > 0, d  # el BBM sin datos se salta
-        # memsearch (investigacion de balizas): encuentra el texto UTF-16 del heap y el puntero al exe antes
         base = "http://127.0.0.1:5000/OlympianPlanetCoords/memsearch"
-        st = json.loads(urllib.request.urlopen(base + "?q=mazacuata", timeout=3).read())  # responde al instante
-        assert st["status"] == "busqueda iniciada", st
-        again = json.loads(urllib.request.urlopen(base + "?q=mazacuata", timeout=3).read())
-        assert again["status"] in ("ya hay una busqueda en curso", "busqueda iniciada"), again
-        m = {}
-        for _ in range(120):
-            m = json.loads(urllib.request.urlopen(base, timeout=3).read())
-            if "hits" in m:
-                break
-            time.sleep(0.5)
-        assert "hits" in m, m
-        game_hits = [h for h in m["hits"] if not h.get("probably_this_request")]
-        heap = [h for h in game_hits if h["encoding"] == "utf16" and h["region_type"] == "private"
-                and "Prueba MAZACUATA en la playa" in h.get("text_utf16", "")]
-        assert heap, [(h["address"], h["region_type"], h["encoding"]) for h in m["hits"]]
-        # el puntero al exe esta 0x4e antes de la palabra (0x40 de cabecera + "Prueba " en UTF-16)
-        assert any(e.startswith("texto-0x4e: NMS.exe+0x") for e in heap[0]["exe_pointers_before"]), heap[0]["exe_pointers_before"]
-        assert any(h["region_type"] == "image" for h in game_hits)  # la constante del exe tambien aparece
-        assert m["mb_scanned"] > 1 and m["truncated"] is False, m
-        assert json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/memsearch?q=ab",
-                                                 timeout=5).read()).get("error"), "q corto debe dar error"
-        assert os.path.exists(os.path.join(game, "Olympian", "memsearch.json"))
-        # comm balls: las encuentra por su tipo (RTTI) y sigue el camino hasta el puntero global del exe
-        st = json.loads(urllib.request.urlopen(base + "?beacons=1", timeout=3).read())
-        assert st["status"] == "busqueda de comm balls iniciada", st
-        bj = {}
-        for _ in range(240):
-            bj = json.loads(urllib.request.urlopen(base + "?result=beacons", timeout=3).read())
-            if "levels" in bj or "ctl_vtable" in bj and bj.get("ctl_vtable") == "no encontrado":
-                break
-            time.sleep(0.5)
-        assert bj.get("ctl_vtable", "").startswith("NMS.exe+0x"), bj
-        texts = sorted(b["text"] for b in bj["beacons"])
-        assert texts == ["Hola DreamXplorer", "Segunda bola"], bj["beacons"]
-        b0 = [b for b in bj["beacons"] if b["text"] == "Hola DreamXplorer"][0]
-        pp = bj["extra"]["player_pos"]
-        assert 400 < sum((a - b) ** 2 for a, b in zip(b0["pos"], pp)) ** 0.5 < 600, (b0, pp)
-        assert bj["reached_nms_exe"] is True, json.dumps(bj["levels"], indent=1)[:3000]
-        # (el NMS falso guarda las comm balls tambien en un arreglo propio: el camino llega al exe por ahi)
-        assert any(r.get("nms_exe") for r in bj["levels"][-1]["refs"]), bj["levels"][-1]["refs"]
-        assert bj["extra"]["have_view"] is True and len(bj["extra"]["player_pos"]) == 3, bj["extra"]
-        assert os.path.exists(os.path.join(game, "Olympian", "beacons.json"))
+        if not d["research"]:
+            # compilacion normal (la publicada): la busqueda en memoria NO existe
+            try:
+                urllib.request.urlopen(base + "?q=mazacuata", timeout=3)
+                raise AssertionError("memsearch no debe existir en la compilacion normal")
+            except urllib.error.HTTPError as e:
+                assert e.code == 404, e.code
+        else:
+            # memsearch (investigacion de balizas): encuentra el texto UTF-16 del heap y el puntero al exe antes
+            base = "http://127.0.0.1:5000/OlympianPlanetCoords/memsearch"
+            st = json.loads(urllib.request.urlopen(base + "?q=mazacuata", timeout=3).read())  # responde al instante
+            assert st["status"] == "busqueda iniciada", st
+            again = json.loads(urllib.request.urlopen(base + "?q=mazacuata", timeout=3).read())
+            assert again["status"] in ("ya hay una busqueda en curso", "busqueda iniciada"), again
+            m = {}
+            for _ in range(120):
+                m = json.loads(urllib.request.urlopen(base, timeout=3).read())
+                if "hits" in m:
+                    break
+                time.sleep(0.5)
+            assert "hits" in m, m
+            game_hits = [h for h in m["hits"] if not h.get("probably_this_request")]
+            heap = [h for h in game_hits if h["encoding"] == "utf16" and h["region_type"] == "private"
+                    and "Prueba MAZACUATA en la playa" in h.get("text_utf16", "")]
+            assert heap, [(h["address"], h["region_type"], h["encoding"]) for h in m["hits"]]
+            # el puntero al exe esta 0x4e antes de la palabra (0x40 de cabecera + "Prueba " en UTF-16)
+            assert any(e.startswith("texto-0x4e: NMS.exe+0x") for e in heap[0]["exe_pointers_before"]), heap[0]["exe_pointers_before"]
+            assert any(h["region_type"] == "image" for h in game_hits)  # la constante del exe tambien aparece
+            assert m["mb_scanned"] > 1 and m["truncated"] is False, m
+            assert json.loads(urllib.request.urlopen("http://127.0.0.1:5000/OlympianPlanetCoords/memsearch?q=ab",
+                                                     timeout=5).read()).get("error"), "q corto debe dar error"
+            assert os.path.exists(os.path.join(game, "Olympian", "memsearch.json"))
+            # comm balls: las encuentra por su tipo (RTTI) y sigue el camino hasta el puntero global del exe
+            st = json.loads(urllib.request.urlopen(base + "?beacons=1", timeout=3).read())
+            assert st["status"] == "busqueda de comm balls iniciada", st
+            bj = {}
+            for _ in range(240):
+                bj = json.loads(urllib.request.urlopen(base + "?result=beacons", timeout=3).read())
+                if "levels" in bj or "ctl_vtable" in bj and bj.get("ctl_vtable") == "no encontrado":
+                    break
+                time.sleep(0.5)
+            assert bj.get("ctl_vtable", "").startswith("NMS.exe+0x"), bj
+            texts = sorted(b["text"] for b in bj["beacons"])
+            assert texts == ["Hola DreamXplorer", "Segunda bola"], bj["beacons"]
+            b0 = [b for b in bj["beacons"] if b["text"] == "Hola DreamXplorer"][0]
+            pp = bj["extra"]["player_pos"]
+            assert 400 < sum((a - b) ** 2 for a, b in zip(b0["pos"], pp)) ** 0.5 < 600, (b0, pp)
+            assert bj["reached_nms_exe"] is True, json.dumps(bj["levels"], indent=1)[:3000]
+            # (el NMS falso guarda las comm balls tambien en un arreglo propio: el camino llega al exe por ahi)
+            assert any(r.get("nms_exe") for r in bj["levels"][-1]["refs"]), bj["levels"][-1]["refs"]
+            assert bj["extra"]["have_view"] is True and len(bj["extra"]["player_pos"]) == 3, bj["extra"]
+            assert os.path.exists(os.path.join(game, "Olympian", "beacons.json"))
         out, _ = p.communicate(timeout=30)
         assert "timeGetTime=" in out and "frames=" in out, out  # el winmm real sigue funcionando
         log = open(os.path.join(game, "Olympian", "olympian.log"), encoding="utf-8").read()

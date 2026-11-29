@@ -1,5 +1,21 @@
 # Changelog / Registro de cambios
 
+## v0.3.0-beta — 2026-11-29
+
+**Español**
+- **Mensajes de las estaciones de comunicaciones desde lejos:** al mirar hacia una (unos 10° a cada lado), el recuadro agrega **MENSAJE** con su texto y, debajo, su distancia. Funciona con todas las que el juego tiene cargadas alrededor (en las pruebas, a más de 170 km), sin volar hasta ellas, sin Enter y sin marcar nada. Si hay varias en esa dirección, muestra la más cercana al centro de la vista. También muestra las propias, aunque el juego esconda su ícono de lejos. Se apaga con `"comm_messages": false` en `datos.json`.
+- **Cómo lo hace:** solo lee. El mod llega a la lista de mensajes del juego (`cGcMsgBeaconManager`, dentro de `mGameState`) con un patrón propio que se busca al arrancar; de cada estación toma la posición y el texto. Si el patrón no aparece (otra versión del juego), esta función no se activa y el resto del mod sigue igual.
+- **Sigue la cámara:** para saber hacia dónde miras usa la cámara del juego (`cGcCameraManager`, también por patrón), no el personaje: a pie basta con mover la vista. En la matriz de la cámara del juego la dirección guardada apunta hacia atrás; el mod la invierte (`"camera_flip": true` la deja como viene, por si algún día cambia). Sin cámara, usa hacia dónde mira el personaje o la nave.
+- **Versiones de desarrollo** 0.2.1-dev.1 a dev.6 (solo locales): búsqueda de solo lectura en la memoria (`/memsearch`) para averiguar dónde guarda el juego los mensajes. Desde esta versión solo existe en compilaciones de investigación (`RESEARCH=1`): nunca en las publicadas, porque cualquier página web abierta podría pedirla.
+- Video de demostración en el juego real (`docs/media/`).
+
+**English**
+- **Communication station messages from afar:** when you look toward one (about 10° to each side), the box adds **MESSAGE** with its text and, below, its distance. It works with every one the game has loaded around you (in testing, more than 170 km away), without flying there, pressing Enter or marking anything. If several are in that direction, it shows the one closest to the center of your view. It also shows your own, even though the game hides their icon from afar. Turn it off with `"comm_messages": false` in `datos.json`.
+- **How it works:** read-only. The mod reaches the game's message list (`cGcMsgBeaconManager`, inside `mGameState`) through our own pattern, searched at startup; from each station it takes the position and the text. If the pattern isn't found (another game build), this feature stays off and the rest of the mod works as before.
+- **Follows the camera:** to know where you're looking it uses the game's camera (`cGcCameraManager`, also by pattern), not your character: on foot, just move the view. In the game's camera matrix the stored direction points backwards; the mod flips it (`"camera_flip": true` keeps it as is, in case it ever changes). Without the camera it uses where your character or ship is facing.
+- **Development builds** 0.2.1-dev.1 to dev.6 (local only): a read-only memory search (`/memsearch`) to find where the game keeps the messages. From this version on it only exists in research builds (`RESEARCH=1`), never in published ones, because any open web page could request it.
+- Demo video in the real game (`docs/media/`).
+
 ## v0.2.0-beta — 2026-11-27
 
 **Español**

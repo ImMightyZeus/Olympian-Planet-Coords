@@ -54,7 +54,9 @@
 #include "game_reader.hpp"
 #include "http_server.hpp"
 #include "ingame_ui.hpp"
+#ifdef OLYMPIAN_RESEARCH
 #include "mem_search.hpp"
+#endif
 #include "input_hook.hpp"
 #include "nms_offsets.h"
 #include "nms_sigs.h"
@@ -63,7 +65,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.2.1-dev.6"
+#define OLYMPIAN_VERSION "0.3.0-beta"
 constexpr int kHttpPort = 5000;
 
 extern "C" {
@@ -698,6 +700,9 @@ DWORD WINAPI Worker(LPVOID) {
     bool http_ok = g_http->Start(
         kHttpPort,
         [](const olympian::HttpRequest& req) {
+#ifdef OLYMPIAN_RESEARCH
+            // Solo en compilaciones de investigacion (RESEARCH=1 ./build.sh): nunca en las publicadas,
+            // porque cualquier pagina web abierta podria pedir busquedas en la memoria del juego.
             // Investigacion (solo lectura): buscar un texto en la memoria del juego. Ver mem_search.hpp.
             // Corre aparte (tarda): la respuesta es inmediata; el resultado queda en memsearch.json y en
             // .../memsearch sin "q". Solo una busqueda a la vez (el navegador repite peticiones lentas).
@@ -780,6 +785,7 @@ DWORD WINAPI Worker(LPVOID) {
                 return olympian::HttpResponse{200, olympian::Json{{"status", "busqueda iniciada"}, {"query", q},
                     {"ver_resultado", std::string("http://localhost:5000") + olympian::kRoutePrefix + "memsearch"}}.dump(2)};
             }
+#endif
             olympian::Json extra = g_debug_extra;
             {
                 olympian::Json comm{{"gestor_offset", g_gs_beacons}};
@@ -791,6 +797,11 @@ DWORD WINAPI Worker(LPVOID) {
                 olympian::Json snap = olympian::Json::parse(g_core->CoordsJson(), nullptr, false);
                 bool on_planet = !snap.is_discarded() && snap.contains("lat") && snap["lat"].is_number();
                 comm["camera"] = g_cam_resolved;
+#ifdef OLYMPIAN_RESEARCH
+                extra["research"] = true;
+#else
+                extra["research"] = false;
+#endif
                 comm["in_sight"] = CommInSight(on_planet, g_core->ArrowFlip(), &cm) ? cm : olympian::Json(nullptr);
                 extra["comm"] = comm;
             }
