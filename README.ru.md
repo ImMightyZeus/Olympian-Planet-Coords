@@ -13,7 +13,7 @@
 
 <p align="center"><sub>v0.3.0-beta в настоящей игре (без звука, 84 с). Нажмите на изображение, чтобы посмотреть <a href="docs/media/olympian-planet-coords-v0.3.0-demo.mp4">видео</a>. Интерфейс на видео — на испанском; мод также поддерживает русский.</sub></p>
 
-## Что он делает (v0.3.0-beta)
+## Что он делает (v0.3.1-beta)
 
 - **Координаты в реальном времени** в окне, которое рисуется внутри игры, в левом верхнем углу: пешком, на корабле, на транспорте и на орбите.
 - **Цели:** нажмите **F9** в игре, чтобы открыть панель, введите `широта, долгота [название]`, нажмите **Enter** — и на HUD игры появится маркер. Пока панель открыта, игра не получает ввод с клавиатуры, мыши и геймпада.
@@ -26,7 +26,7 @@
 
 ## Состояние
 
-**v0.3.0-beta**: файл `winmm.dll`, который нужно скопировать в папку игры `Binaries`. Всё отображается и управляется внутри игры. Python и NMS.py не нужны. Работает с No Man's Sky build **186923**; с любой другой сборкой DLL отключается сама, и игра работает как обычно. Скачать можно на странице [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
+**v0.3.1-beta**: файл `winmm.dll`, который нужно скопировать в папку игры `Binaries`. Всё отображается и управляется внутри игры. Python и NMS.py не нужны. Работает с No Man's Sky build **187408**; с любой другой сборкой DLL отключается сама, и игра работает как обычно. Скачать можно на странице [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases).
 
 Установка и использование: [INSTRUCTIONS.ru.md](INSTRUCTIONS.ru.md).
 
@@ -57,7 +57,7 @@
 
 [GNU General Public License v3.0](LICENSE). Сторонние компоненты:
 
-- NMS.py / pyMHF — monkeyman192, MIT (смещения структур в DLL взяты из NMS.py 186923.0 через `dll/tools/gen_offsets.py`; шаблоны функций — наши собственные, `dll/tools/sigs_186923.json`; см. `dll/tools/NMS.py-LICENSE.txt`).
+- NMS.py / pyMHF — monkeyman192, MIT (смещения структур в DLL взяты из NMS.py 187080.0 через `dll/tools/gen_offsets.py`; шаблоны функций — наши собственные, `dll/tools/sigs_187408.json`; см. `dll/tools/NMS.py-LICENSE.txt`).
 - MinHook — Tsuda Kageyu, BSD-2-Clause (`dll/third_party/MinHook-LICENSE.txt`).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, MIT (`dll/third_party/nlohmann/LICENSE.MIT`).
 - Pillow — MIT-CMU (только лабораторная версия; устанавливается отдельно).

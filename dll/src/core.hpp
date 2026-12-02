@@ -23,14 +23,14 @@ namespace olympian {
 
 using Json = nlohmann::ordered_json;
 
-constexpr const char* kModVersion = "0.3.0-beta";  // NMS.exe 186923
+constexpr const char* kModVersion = "0.3.1-beta";  // NMS.exe 187408
 constexpr double kArrivalMeters = 50.0;
 constexpr double kOrbitFactor = 3.0;
 constexpr double kStableSeconds = 1.0;
 constexpr int kHistoryMax = 10;       // destinos guardados por planeta
 constexpr int kHistoryTotalMax = 300;  // entre todos los planetas
 constexpr int kNameMaxChars = 60;   // como la version Python (name.strip()[:60])
-constexpr int kMarkerTypeCustom = 0x35;  // cGcMarkerType::CustomMarker (nmspy 185034.0 y 186923.0)
+constexpr int kMarkerTypeCustom = 0x35;  // cGcMarkerType::CustomMarker (nmspy 185034.0, 186923.0 y 187080.0)
 
 // Teclas que se pueden elegir (igual que HOTKEY_CHOICES de Python). "ninguna" = sin tecla.
 extern const char* const kHotkeyChoices[8];

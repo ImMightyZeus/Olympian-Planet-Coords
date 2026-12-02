@@ -1,4 +1,4 @@
-# Olympian Planet Coords — v0.3.0-beta
+# Olympian Planet Coords — v0.3.1-beta
 
 ```
 Olympian Planet Coords — Copyright © 2026 MightyZeus · GPL-3.0 License
@@ -28,7 +28,11 @@ Mod for No Man's Sky (PC, Steam, Windows):
 8. **Normal / Large** size, configurable **hotkey** and **language** English / Spanish / Russian (in the panel: **Tab** → Settings).
 9. **Communication station messages from afar:** look toward a communication station and the box shows its message (**MESSAGE**) and its distance.
 
-## What's new in v0.3.0-beta
+## What's new in v0.3.1-beta
+
+- **For the game update** NMS.exe 187408 (December 2026). Same features as v0.3.0-beta.
+
+## What came in v0.3.0-beta
 
 - **The overlay `.exe` is retired:** everything has been inside the game since v0.2.0-beta, so the package now only has the DLL.
 - **Communication station messages from afar:** when you look toward one (about 10° to each side), the box shows its message and how far it is. It works with every communication station the game has loaded around you, even very far away (in testing, more than 170 km), without flying there, pressing Enter or marking anything.
@@ -79,7 +83,7 @@ SHA256SUMS.txt                     ← hashes to check the files
 
 ## Game version
 
-This beta works with **No Man's Sky build 186923** (the version of the `NMS.exe` file). When the game updates, the DLL detects it and **disables itself**: the game runs normally, without the box. In that case, wait for the mod version for that patch.
+This beta works with **No Man's Sky build 187408** (the version of the `NMS.exe` file). When the game updates, the DLL detects it and **disables itself**: the game runs normally, without the box. In that case, wait for the mod version for that patch.
 
 ## Uninstall
 

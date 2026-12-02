@@ -65,7 +65,7 @@
 #include "vk_probe.hpp"
 #include "winmm_exports.h"
 
-#define OLYMPIAN_VERSION "0.3.0-beta"
+#define OLYMPIAN_VERSION "0.3.1-beta"
 constexpr int kHttpPort = 5000;
 
 extern "C" {

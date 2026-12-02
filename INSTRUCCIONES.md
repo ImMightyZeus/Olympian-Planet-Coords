@@ -1,4 +1,4 @@
-# Olympian Planet Coords — v0.3.0-beta
+# Olympian Planet Coords — v0.3.1-beta
 
 ```
 Olympian Planet Coords — Copyright © 2026 MightyZeus · Licencia GPL-3.0
@@ -28,7 +28,11 @@ Mod para No Man's Sky (PC, Steam, Windows):
 8. **Tamaño** Normal / Grande, **tecla** configurable e **idioma** español / inglés / ruso (en el panel: **Tab** → Ajustes).
 9. **Mensajes de las estaciones de comunicaciones desde lejos:** mira hacia una estación de comunicaciones y el recuadro muestra su mensaje (**MENSAJE**) y su distancia.
 
-## Novedades de la v0.3.0-beta
+## Novedades de la v0.3.1-beta
+
+- **Para la actualización del juego** NMS.exe 187408 (diciembre de 2026). Las mismas funciones que la v0.3.0-beta.
+
+## Lo que trajo la v0.3.0-beta
 
 - **Se retira el `.exe` del recuadro:** desde la v0.2.0-beta todo está dentro del juego, así que el paquete ahora solo trae el DLL.
 - **Mensajes de las estaciones de comunicaciones desde lejos:** cuando miras hacia una (unos 10° a cada lado), el recuadro muestra su mensaje y a qué distancia está. Funciona con todas las estaciones de comunicaciones que el juego tiene cargadas a tu alrededor, aunque estén muy lejos (en las pruebas, a más de 170 km), sin volar hasta ellas, sin Enter y sin marcar nada.
@@ -79,7 +83,7 @@ SHA256SUMS.txt                     ← huellas para comprobar los archivos
 
 ## Versión del juego
 
-Esta beta funciona con **No Man's Sky build 186923** (la versión del archivo `NMS.exe`). Cuando el juego se actualice, el DLL lo detecta y **se desactiva solo**: el juego funciona normal, sin el recuadro. En ese caso, espera la versión del mod para ese parche.
+Esta beta funciona con **No Man's Sky build 187408** (la versión del archivo `NMS.exe`). Cuando el juego se actualice, el DLL lo detecta y **se desactiva solo**: el juego funciona normal, sin el recuadro. En ese caso, espera la versión del mod para ese parche.
 
 ## Desinstalar
 

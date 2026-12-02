@@ -17,7 +17,7 @@ Type a latitude and longitude, get a HUD marker and a 3D arrow that guides you t
 
 <p align="center"><sub>Animated guide from v0.1.0: real overlay and real mod logic; the landscape and the HUD marker are illustrations.</sub></p>
 
-## What it does (v0.3.0-beta)
+## What it does (v0.3.1-beta)
 
 - **Live coordinates** in a box drawn inside the game, top-left: on foot, in a ship, in a vehicle and in orbit.
 - **Destinations:** press **F9** in game to open the panel, type `lat, lon [name]`, press **Enter**, and a marker appears on the game's HUD. While the panel is open the game gets no keyboard, mouse or gamepad input.
@@ -30,7 +30,7 @@ Type a latitude and longitude, get a HUD marker and a 3D arrow that guides you t
 
 ## Status
 
-**v0.3.0-beta**: a `winmm.dll` you copy into the game's `Binaries` folder. Everything is shown and controlled inside the game. No Python or NMS.py needed. It works with No Man's Sky build **186923**; with any other build the DLL disables itself and the game runs normally. Download it from the [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases) page.
+**v0.3.1-beta**: a `winmm.dll` you copy into the game's `Binaries` folder. Everything is shown and controlled inside the game. No Python or NMS.py needed. It works with No Man's Sky build **187408**; with any other build the DLL disables itself and the game runs normally. Download it from the [Releases](https://github.com/ImMightyZeus/Olympian-Planet-Coords/releases) page.
 
 Installation and usage: [INSTRUCTIONS.md](INSTRUCTIONS.md).
 
@@ -61,7 +61,7 @@ The underlying commitment doesn't change: building real solutions and tools from
 
 [GNU General Public License v3.0](LICENSE). Third-party components:
 
-- NMS.py / pyMHF — monkeyman192, MIT (the DLL's structure offsets come from NMS.py 186923.0 via `dll/tools/gen_offsets.py`; the function patterns are our own, `dll/tools/sigs_186923.json`; see `dll/tools/NMS.py-LICENSE.txt`).
+- NMS.py / pyMHF — monkeyman192, MIT (the DLL's structure offsets come from NMS.py 187080.0 via `dll/tools/gen_offsets.py`; the function patterns are our own, `dll/tools/sigs_187408.json`; see `dll/tools/NMS.py-LICENSE.txt`).
 - MinHook — Tsuda Kageyu, BSD-2-Clause (`dll/third_party/MinHook-LICENSE.txt`).
 - JSON for Modern C++ (nlohmann/json) — Niels Lohmann, MIT (`dll/third_party/nlohmann/LICENSE.MIT`).
 - Pillow — MIT-CMU (lab version only; installed separately).

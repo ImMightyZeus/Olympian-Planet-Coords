@@ -1,5 +1,19 @@
 # Changelog / Registro de cambios / Список изменений
 
+## v0.3.1-beta — 2026-12-02
+
+**Español**
+- **Para la actualización del juego** NMS.exe 187408 (diciembre de 2026). Con la v0.3.0-beta el mod se desactivaba solo en esta versión. Mismas funciones que la v0.3.0-beta.
+- Los 11 patrones propios y los de los mensajes de las estaciones de comunicaciones y de la cámara aparecen una sola vez en el NMS.exe 187408. Los desplazamientos de estructuras salen de NMS.py 187080.0 y se comprobaron contra el código del NMS.exe 187408.
+
+**English**
+- **For the game update** NMS.exe 187408 (December 2026). With v0.3.0-beta the mod disabled itself on this version. Same features as v0.3.0-beta.
+- Our 11 patterns, plus those for the communication station messages and the camera, each appear exactly once in NMS.exe 187408. Structure offsets come from NMS.py 187080.0 and were checked against the NMS.exe 187408 code.
+
+**Русский**
+- **Для обновления игры** NMS.exe 187408 (декабрь 2026). С v0.3.0-beta мод на этой версии отключался сам. Те же функции, что и в v0.3.0-beta.
+- Все 11 наших шаблонов, а также шаблоны для сообщений станций связи и камеры встречаются в NMS.exe 187408 ровно один раз. Смещения структур взяты из NMS.py 187080.0 и проверены по коду NMS.exe 187408.
+
 ## v0.3.0-beta — 2026-11-29
 
 **Español**
